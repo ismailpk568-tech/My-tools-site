@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Professional EU VAT & Reverse Charge Calculator for freelancers and businesses. Instant net, gross, and VAT breakdown with VIES-ready invoice notes." />
+  <meta name="theme-color" content="#0b1020" />
+  <title>EuroVAT Pro — EU VAT & Reverse Charge Calculator</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #182340;
+      --panel-3: #1f2d52;
+      --text: #f4f7fd;
+      --muted: #a1b2d1;
+      --accent: #4f8cff;
+      --accent-hover: #679eff;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: rgba(255, 255, 255, 0.11);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(79, 140, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(34, 197, 94, 0.10), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      padding: 24px 16px 72px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1060px; margin: 0 auto; }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      font-weight: 800; font-size: 16px; color: #fff;
+      box-shadow: var(--shadow);
+    }
+    h1 { margin: 0; font-size: clamp(22px, 3vw, 30px); letter-spacing: -0.02em; }
+    .sub { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      color: #86efac; font-size: 12.5px; font-weight: 600;
+    }
+
+    /* Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+    @media (max-width: 840px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--panel-2);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .segmented button {
+      margin: 0;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .segmented button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 12px 13px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+    .toggle input {
+      width: 18px; height: 18px;
+      margin: 2px 0 0;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+    .toggle strong { display: block; font-size: 13.5px; }
+    .toggle span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .vat-status {
+      font-size: 12.5px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      background: rgba(79, 140, 255, 0.08);
+      color: #c7dcff;
+    }
+    .vat-status.warn {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:active { transform: scale(0.99); }
+    button.secondary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.secondary:hover { background: var(--panel-3); }
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 11px;
+      font-size: 12.5px;
+    }
+
+    /* Results */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .kpi small { display: block; color: var(--muted); font-size: 12px; }
+    .kpi strong { display: block; margin-top: 4px; font-size: 19px; letter-spacing: -0.01em; }
+    .kpi.total {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.14), rgba(79, 140, 255, 0.10));
+      border-color: rgba(34, 197, 94, 0.32);
+    }
+    .kpi.total strong { color: #86efac; font-size: 25px; }
+
+    .bar-wrap { margin: 6px 0 14px; }
+    .bar {
+      height: 10px; width: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .bar-net { background: var(--accent); transition: width 0.25s ease; }
+    .bar-vat { background: var(--accent-2); transition: width 0.25s ease; }
+    .bar-legend {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--muted); margin-top: 6px;
+    }
+
+    .summary-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 13px;
+      color: var(--text);
+      white-space: pre-line;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* History */
+    .mt-18 { margin-top: 18px; }
+    .history-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .history-meta { color: var(--muted); font-size: 12px; }
+    .history-right { display: flex; align-items: center; gap: 10px; }
+
+    /* FAQ */
+    details {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 10px;
+    }
+    summary { cursor: pointer; font-weight: 700; font-size: 14.5px; }
+    details p { color: var(--muted); margin: 8px 0 0; font-size: 13.5px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%; bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media print {
+      body { background: #fff; color: #111; padding: 0; }
+      .actions, .ghost, .history, .faq, .toast, .segmented, .toggle { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #d1d5db; background: #fff; color: #111; }
+      .kpi, .summary-box, .vat-status { background: #f9fafb; color: #111; border-color: #d1d5db; }
+      .kpi.total strong { color: #111; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">€%</div>
+        <div>
+          <h1>EuroVAT Pro</h1>
+          <p class="sub">EU VAT, Reverse Charge &amp; VIES-format check — 100% client-side (GDPR-friendly)</p>
+        </div>
+      </div>
+      <div class="badge">Local Browser Processing</div>
+    </header>
+
+    <main class="grid">
+      <section class="card" aria-label="VAT Inputs">
+        <div class="card-title">
+          <span>Calculator Inputs</span>
+          <button type="button" class="ghost" id="resetBtn">Reset</button>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label for="country">Country / Standard Rate</label>
+            <select id="country"></select>
+          </div>
+          <div>
+            <label for="currency">Currency</label>
+            <select id="currency">
+              <option value="EUR|€|en-IE" selected>EUR (€)</option>
+              <option value="GBP|£|en-GB">GBP (£)</option>
+              <option value="CHF|CHF |de-CH">CHF</option>
+              <option value="USD|$|en-US">USD ($)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label for="amount">Amount</label>
+            <input id="amount" type="number" step="0.01" min="0" value="1000" inputmode="decimal" />
+          </div>
+          <div>
+            <label for="customRate">Custom VAT % (Optional)</label>
+            <input id="customRate" type="number" step="0.1" min="0" max="100" placeholder="Auto from country" inputmode="decimal" />
+          </div>
+        </div>
+
+        <label>Calculation Direction</label>
+        <div class="segmented" role="tablist">
+          <button type="button" id="modeAdd" class="active" role="tab" aria-selected="true">Add VAT (Net → Gross)</button>
+          <button type="button" id="modeRemove" role="tab" aria-selected="false">Remove VAT (Gross → Net)</button>
+        </div>
+
+        <label class="toggle">
+          <input type="checkbox" id="reverseCharge" />
+          <div>
+            <strong>EU B2B Reverse Charge (0% VAT)</strong>
+            <span>Use for cross-border EU B2B invoices with a verified VAT ID.</span>
+          </div>
+        </label>
+
+        <div id="vatIdWrap" style="display:none;">
+          <label for="vatId">Customer EU VAT ID (Format Check)</label>
+          <input id="vatId" type="text" placeholder="e.g. DE123456789 or FRXX123456789" autocomplete="off" />
+        </div>
+
+        <div id="statusBox" class="vat-status">Standard VAT rate active.</div>
+
+        <div class="actions">
+          <button type="button" id="copyBtn">Copy Invoice Line</button>
+          <button type="button" class="secondary" id="saveBtn">Save Record</button>
+          <button type="button" class="secondary" id="exportCsvBtn">Export CSV</button>
+          <button type="button" class="secondary" id="printBtn">Print / PDF</button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Breakdown">
+        <div class="card-title">
+          <span>Breakdown &amp; Invoice Note</span>
+          <span id="ratePill" class="history-meta">19%</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <small>Net Amount</small>
+            <strong id="netOut">€1,000.00</strong>
+          </div>
+          <div class="kpi">
+            <small>VAT Amount</small>
+            <strong id="vatOut">€190.00</strong>
+          </div>
+          <div class="kpi total">
+            <small>Gross Total Payable</small>
+            <strong id="grossOut">€1,190.00</strong>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar" aria-hidden="true">
+            <div class="bar-net" id="barNet" style="width:84%"></div>
+            <div class="bar-vat" id="barVat" style="width:16%"></div>
+          </div>
+          <div class="bar-legend">
+            <span id="netShareText">Net: 84.0%</span>
+            <span id="vatShareText">VAT: 16.0%</span>
+          </div>
+        </div>
+
+        <label for="summaryOut">Copy-Ready Summary</label>
+        <div class="summary-box" id="summaryOut"></div>
+      </section>
+    </main>
+
+    <section class="card mt-18 history" aria-label="Saved Calculations">
+      <div class="card-title">
+        <span>Saved Calculations (Local Storage)</span>
+        <button type="button" class="ghost" id="clearHistory">Clear All</button>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <section class="mt-18 faq" aria-label="FAQ">
+      <details>
+        <summary>Does this tool verify EU VAT numbers live against VIES?</summary>
+        <p>No. Because this page runs 100% locally in your browser without a backend proxy, it performs syntax/format checks only. Always confirm live validity on the official EU VIES portal before issuing 0% Reverse Charge invoices.</p>
+      </details>
+      <details>
+        <summary>Why is there a Custom VAT % field?</summary>
+        <p>Many EU countries apply reduced rates (e.g., hospitality, books, digital goods, or local exemptions). Enter a custom percentage to override the country default.</p>
+      </details>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const RATES = [
+      ["Germany (DE)", 19], ["France (FR)", 20], ["Italy (IT)", 22], ["Spain (ES)", 21],
+      ["Netherlands (NL)", 21], ["Belgium (BE)", 21], ["Austria (AT)", 20], ["Poland (PL)", 23],
+      ["Sweden (SE)", 25], ["Denmark (DK)", 25], ["Finland (FI)", 25.5], ["Ireland (IE)", 23],
+      ["Portugal (PT)", 23], ["Greece (EL)", 24], ["Czechia (CZ)", 21], ["Romania (RO)", 19],
+      ["Hungary (HU)", 27], ["Slovakia (SK)", 23], ["Croatia (HR)", 25], ["Bulgaria (BG)", 20],
+      ["Slovenia (SI)", 22], ["Lithuania (LT)", 21], ["Latvia (LV)", 21], ["Estonia (EE)", 22],
+      ["Cyprus (CY)", 19], ["Malta (MT)", 18], ["Luxembourg (LU)", 17], ["United Kingdom (UK)", 20]
+    ];
+
+    const EU_VAT_REGEX = /^(ATU\d{8}|BE0?\d{9}|BG\d{9,10}|CY\d{8}[A-Z]|CZ\d{8,10}|DE\d{9}|DK\d{8}|EE\d{9}|EL\d{9}|ES[A-Z0-9]\d{7}[A-Z0-9]|FI\d{8}|FR[A-Z0-9]{2}\d{9}|HR\d{11}|HU\d{8}|IE(\d{7}[A-Z]{1,2}|\d[A-Z0-9+*]\d{5}[A-Z])|IT\d{11}|LT(\d{9}|\d{12})|LU\d{8}|LV\d{11}|MT\d{8}|NL[A-Z0-9+*]{12}|PL\d{10}|PT\d{9}|RO\d{2,10}|SE\d{12}|SI\d{8}|SK\d{10})$/;
+
+    const $ = (id) => document.getElementById(id);
+    const countryEl = $("country");
+    const currencyEl = $("currency");
+    const amountEl = $("amount");
+    const customRateEl = $("customRate");
+    const reverseEl = $("reverseCharge");
+    const vatIdWrap = $("vatIdWrap");
+    const vatIdEl = $("vatId");
+    const statusBox = $("statusBox");
+    const modeAddBtn = $("modeAdd");
+    const modeRemoveBtn = $("modeRemove");
+    const ratePill = $("ratePill");
+    const netOut = $("netOut");
+    const vatOut = $("vatOut");
+    const grossOut = $("grossOut");
+    const barNet = $("barNet");
+    const barVat = $("barVat");
+    const netShareText = $("netShareText");
+    const vatShareText = $("vatShareText");
+    const summaryOut = $("summaryOut");
+    const historyList = $("historyList");
+    const toastEl = $("toast");
+
+    let mode = "add";
+    const STORAGE_KEY = "eurovat_pro_history_v1";
+
+    RATES.forEach(([name, rate]) => {
+      const opt = document.createElement("option");
+      opt.value = rate;
+      opt.dataset.country = name;
+      opt.textContent = `${name} — ${rate}%`;
+      countryEl.appendChild(opt);
+    });
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    function getCurrency() {
+      const [code, symbol, locale] = currencyEl.value.split("|");
+      return { code, symbol, locale };
+    }
+
+    function fmt(num) {
+      const { symbol, locale } = getCurrency();
+      return symbol + Number(num || 0).toLocaleString(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function getEffectiveRate() {
+      if (reverseEl.checked) return 0;
+      const custom = parseFloat(customRateEl.value);
+      if (!Number.isNaN(custom) && custom >= 0 && custom <= 100) return custom;
+      return parseFloat(countryEl.value) || 0;
+    }
+
+    function calc() {
+      const amount = Math.max(0, parseFloat(amountEl.value) || 0);
+      const rate = getEffectiveRate();
+      const countryName = countryEl.options[countryEl.selectedIndex].dataset.country;
+      const { code } = getCurrency();
+
+      let net = 0, vat = 0, gross = 0;
+      if (mode === "add") {
+        net = amount;
+        vat = net * (rate / 100);
+        gross = net + vat;
+      } else {
+        gross = amount;
+        net = rate > 0 ? gross / (1 + rate / 100) : gross;
+        vat = gross - net;
+      }
+
+      const totalForShare = gross > 0 ? gross : 1;
+      const netPct = (net / totalForShare) * 100;
+      const vatPct = (vat / totalForShare) * 100;
+
+      ratePill.textContent = `${rate}% ${code}`;
+      netOut.textContent = fmt(net);
+      vatOut.textContent = fmt(vat);
+      grossOut.textContent = fmt(gross);
+
+      barNet.style.width = `${Math.max(0, Math.min(100, netPct))}%`;
+      barVat.style.width = `${Math.max(0, Math.min(100, vatPct))}%`;
+      netShareText.textContent = `Net: ${netPct.toFixed(1)}%`;
+      vatShareText.textContent = `VAT: ${vatPct.toFixed(1)}%`;
+
+      vatIdWrap.style.display = reverseEl.checked ? "block" : "none";
+      const cleanVatId = vatIdEl.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+      let note;
+      if (reverseEl.checked) {
+        const validFormat = cleanVatId.length > 0 && EU_VAT_REGEX.test(cleanVatId);
+        statusBox.className = validFormat ? "vat-status" : "vat-status warn";
+        statusBox.textContent = validFormat
+          ? `Reverse Charge active — VAT ID format looks valid (${cleanVatId}). Confirm live VIES status.`
+          : "Reverse Charge active (0% VAT) — enter a valid EU VAT ID format to verify syntax.";
+        note = `Reverse Charge: VAT reverse-charged to recipient${cleanVatId ? ` (VAT ID: ${cleanVatId})` : ""}.`;
+      } else {
+        statusBox.className = "vat-status";
+        const sourceLabel = customRateEl.value !== "" ? "Custom rate" : countryName;
+        statusBox.textContent = `Applying ${rate}% VAT (${sourceLabel}).`;
+        note = `VAT applied at ${rate}% (${sourceLabel}).`;
+      }
+
+      const summary = [
+        `Currency: ${code} | Mode: ${mode === "add" ? "Net → Gross" : "Gross → Net"}`,
+        `Net: ${fmt(net)} | VAT (${rate}%): ${fmt(vat)} | Total: ${fmt(gross)}`,
+        note
+      ].join("\n");
+
+      summaryOut.textContent = summary;
+      return {
+        timestamp: new Date().toISOString(),
+        countryName,
+        currency: code,
+        mode,
+        rate,
+        net: Number(net.toFixed(2)),
+        vat: Number(vat.toFixed(2)),
+        gross: Number(gross.toFixed(2)),
+        vatId: reverseEl.checked ? cleanVatId : "",
+        summary
+      };
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function renderHistory() {
+      const items = loadHistory();
+      if (!items.length) {
+        historyList.innerHTML = `<p class="history-meta" style="margin:8px 0 0;">No saved calculations yet.</p>`;
+        return;
+      }
+      historyList.innerHTML = items.map((item, idx) => `
+        <div class="history-item">
+          <div>
+            <strong>${item.countryName}</strong> · <span class="history-meta">${item.rate}% (${item.currency || "EUR"})</span>
+            <div class="history-meta">Net ${item.net.toFixed(2)} + VAT ${item.vat.toFixed(2)}${item.vatId ? ` · ${item.vatId}` : ""}</div>
+          </div>
+          <div class="history-right">
+            <strong>${item.gross.toFixed(2)} ${item.currency || "EUR"}</strong>
+            <button type="button" class="ghost" data-del="${idx}">Remove</button>
+          </div>
+        </div>
+      `).join("");
+
+      historyList.querySelectorAll("[data-del]").forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.del);
+          const next = loadHistory().filter((_, i) => i !== idx);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          renderHistory();
+          showToast("Removed record");
+        };
+      });
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isAdd = mode === "add";
+      modeAddBtn.classList.toggle("active", isAdd);
+      modeRemoveBtn.classList.toggle("active", !isAdd);
+      modeAddBtn.setAttribute("aria-selected", String(isAdd));
+      modeRemoveBtn.setAttribute("aria-selected", String(!isAdd));
+      calc();
+    }
+
+    modeAddBtn.onclick = () => setMode("add");
+    modeRemoveBtn.onclick = () => setMode("remove");
+
+    $("resetBtn").onclick = () => {
+      countryEl.selectedIndex = 0;
+      currencyEl.selectedIndex = 0;
+      amountEl.value = "1000";
+      customRateEl.value = "";
+      reverseEl.checked = false;
+      vatIdEl.value = "";
+      setMode("add");
+      showToast("Reset to defaults");
+    };
+
+    $("copyBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(summaryOut.textContent);
+        showToast("Invoice summary copied");
+      } catch {
+        showToast("Copy not permitted in this view");
+      }
+    };
+
+    $("saveBtn").onclick = () => {
+      const record = calc();
+      const items = loadHistory();
+      items.unshift(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, 15)));
+      renderHistory();
+      showToast("Saved to browser history");
+    };
+
+    $("exportCsvBtn").onclick = () => {
+      const items = loadHistory();
+      const rows = items.length ? items : [calc()];
+      const headers = ["timestamp", "country", "currency", "mode", "rate", "net", "vat", "gross", "vatId"];
+      const csv = [
+        headers.join(","),
+        ...rows.map((r) => headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "eurovat-calculations.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV downloaded");
+    };
+
+    $("printBtn").onclick = () => window.print();
+
+    $("clearHistory").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+      showToast("History cleared");
+    };
+
+    [countryEl, currencyEl, amountEl, customRateEl, reverseEl, vatIdEl].forEach((el) => {
+      el.addEventListener("input", calc);
+      el.addEventListener("change", calc);
+    });
+
+    calc();
+    renderHistory();
+  </script>
+</body>
+</html>
