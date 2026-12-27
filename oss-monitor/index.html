@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>EuroOSS Monitor — EU €10,000 Threshold & VAT Tracker</title>
+  <meta name="description" content="Client-side EU One-Stop-Shop (OSS) €10,000 threshold tracker, country VAT rate reference, and CSV export." />
+  <link rel="canonical" href="https://eurokitpro.com/oss-monitor/" />
+  <meta name="theme-color" content="#0b1020" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121930;
+      --panel-2: #182240;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #4f7cff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #152042 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    .page-container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px calc(env(safe-area-inset-bottom) + 140px);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .topbar h1 { margin: 0; font-size: 1.45rem; }
+    .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      min-width: 0;
+    }
+
+    .card + .card { margin-top: 16px; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button.btn, a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button.btn.primary, a.btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .badge.bad {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .meter {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .meter > div {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .result-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.9rem;
+    }
+
+    .kv:last-child { border-bottom: none; }
+    .kv span:first-child { color: var(--muted); }
+    .kv span:last-child { font-weight: 600; text-align: right; word-break: break-word; }
+
+    .note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(79, 124, 255, 0.12);
+      border: 1px solid rgba(79, 124, 255, 0.35);
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #86efac;
+      min-height: 20px;
+    }
+
+    footer.site-footer {
+      margin-top: 28px;
+      padding: 18px 4px 12px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    footer.site-footer a { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <header class="topbar">
+      <div>
+        <h1>EuroOSS Monitor</h1>
+        <p>EU €10,000 Cross-Border Threshold &amp; VAT Reference • Local storage</p>
+      </div>
+      <nav class="nav-links" aria-label="Navigation">
+        <a href="/">EuroVAT Pro</a>
+        <a href="/invoice-generator/">EuroInvoice Pro</a>
+        <a href="/checker/">EuroVAT Checker</a>
+        <a href="/iban-checker/">EuroIBAN Checker</a>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <section class="card" aria-label="OSS sales input">
+        <div class="grid-2">
+          <div>
+            <label for="countrySelect">Buyer EU Country</label>
+            <select id="countrySelect"></select>
+          </div>
+          <div>
+            <label for="salesInput">YTD Cross-Border B2C Sales (EUR)</label>
+            <input id="salesInput" type="number" min="0" step="100" value="7800" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="thresholdInput">Threshold (EUR)</label>
+            <input id="thresholdInput" type="number" min="1" step="100" value="10000" />
+          </div>
+          <div>
+            <label for="periodInput">Period Label</label>
+            <input id="periodInput" type="text" value="2026 YTD" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="calcBtn">Update Monitor</button>
+          <button type="button" class="btn" id="saveBtn">Save Snapshot</button>
+          <button type="button" class="btn" id="copyBtn">Copy Summary</button>
+          <button type="button" class="btn" id="csvBtn">Export CSV</button>
+        </div>
+
+        <div class="actions">
+          <a class="btn primary" href="/invoice-generator/">Create Invoice</a>
+          <a class="btn" href="/checker/">Verify VAT ID</a>
+        </div>
+
+        <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card" aria-label="OSS status">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong>Threshold Status</strong>
+          <span class="badge warn" id="statusBadge">Monitoring</span>
+        </div>
+
+        <div class="meter" aria-hidden="true">
+          <div id="meterBar"></div>
+        </div>
+
+        <div class="result-box">
+          <div class="kv"><span>Utilization</span><span id="rPct">—</span></div>
+          <div class="kv"><span>Remaining Room</span><span id="rRem">—</span></div>
+          <div class="kv"><span>Standard VAT Rate</span><span id="rRate">—</span></div>
+          <div class="kv"><span>Est. VAT on Sales</span><span id="rVat">—</span></div>
+          <div class="kv"><span>Recommended Action</span><span id="rAction">—</span></div>
+        </div>
+
+        <div class="note" id="rNote"></div>
+      </section>
+    </div>
+
+    <section class="card" aria-label="Saved snapshots">
+      <strong>Saved Threshold Snapshots (Local Browser)</strong>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <strong>EuroOSS Monitor</strong> • <a href="/">EuroVAT Pro</a> • <a href="/invoice-generator/">EuroInvoice Pro</a> • <a href="/checker/">EuroVAT Checker</a> • <a href="/iban-checker/">EuroIBAN Checker</a> • <a href="/privacy.html">Privacy</a>
+      </div>
+      <div>
+        Indicative EU OSS reference — confirm current member-state rates and filing obligations with your tax advisor.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "eurokit_oss_history_v1";
+      const RATES = {
+        AT: ["Austria", 20], BE: ["Belgium", 21], BG: ["Bulgaria", 20], CY: ["Cyprus", 19],
+        CZ: ["Czechia", 21], DE: ["Germany", 19], DK: ["Denmark", 25], EE: ["Estonia", 24],
+        EL: ["Greece", 24], ES: ["Spain", 21], FI: ["Finland", 25.5], FR: ["France", 20],
+        HR: ["Croatia", 25], HU: ["Hungary", 27], IE: ["Ireland", 23], IT: ["Italy", 22],
+        LT: ["Lithuania", 21], LU: ["Luxembourg", 17], LV: ["Latvia", 21], MT: ["Malta", 18],
+        NL: ["Netherlands", 21], PL: ["Poland", 23], PT: ["Portugal", 23], RO: ["Romania", 19],
+        SE: ["Sweden", 25], SI: ["Slovenia", 22], SK: ["Slovakia", 23]
+      };
+
+      const els = {
+        countrySelect: document.getElementById("countrySelect"),
+        salesInput: document.getElementById("salesInput"),
+        thresholdInput: document.getElementById("thresholdInput"),
+        periodInput: document.getElementById("periodInput"),
+        calcBtn: document.getElementById("calcBtn"),
+        saveBtn: document.getElementById("saveBtn"),
+        copyBtn: document.getElementById("copyBtn"),
+        csvBtn: document.getElementById("csvBtn"),
+        statusToast: document.getElementById("statusToast"),
+        statusBadge: document.getElementById("statusBadge"),
+        meterBar: document.getElementById("meterBar"),
+        rPct: document.getElementById("rPct"),
+        rRem: document.getElementById("rRem"),
+        rRate: document.getElementById("rRate"),
+        rVat: document.getElementById("rVat"),
+        rAction: document.getElementById("rAction"),
+        rNote: document.getElementById("rNote"),
+        historyList: document.getElementById("historyList")
+      };
+
+      els.countrySelect.innerHTML = Object.keys(RATES).sort().map((c) => {
+        const [name, rate] = RATES[c];
+        return `<option value="${c}" ${c === "FR" ? "selected" : ""}>${c} — ${name} (${rate}%)</option>`;
+      }).join("");
+
+      const fmtEur = (n) => new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" }).format(n);
+
+      function setStatus(msg) {
+        els.statusToast.textContent = msg;
+        clearTimeout(setStatus._t);
+        setStatus._t = setTimeout(() => { els.statusToast.textContent = ""; }, 2600);
+      }
+
+      function evaluate() {
+        const cc = els.countrySelect.value;
+        const [name, rate] = RATES[cc];
+        const sales = Math.max(0, Number(els.salesInput.value) || 0);
+        const threshold = Math.max(1, Number(els.thresholdInput.value) || 10000);
+        const pct = (sales / threshold) * 100;
+        const rem = threshold - sales;
+        const estVat = sales * (rate / 100);
+
+        els.meterBar.style.width = `${Math.min(100, pct)}%`;
+        els.rPct.textContent = `${pct.toFixed(1)}%`;
+        els.rRem.textContent = rem >= 0 ? `${fmtEur(rem)} left` : `${fmtEur(Math.abs(rem))} over`;
+        els.rRate.textContent = `${rate}% (${name})`;
+        els.rVat.textContent = fmtEur(estVat);
+
+        let action, badgeClass, badgeText, note;
+        if (pct >= 100) {
+          action = "OSS / Destination VAT required";
+          badgeClass = "badge bad";
+          badgeText = "Threshold Exceeded";
+          note = "Cross-border sales have passed the threshold. Review EU OSS registration or local VAT filing immediately.";
+          els.meterBar.style.background = "var(--bad)";
+        } else if (pct >= 75) {
+          action = "Prepare OSS registration";
+          badgeClass = "badge warn";
+          badgeText = "Approaching Limit";
+          note = "You are close to the €10,000 threshold. Track upcoming B2C invoices carefully so destination VAT does not catch you off guard.";
+          els.meterBar.style.background = "var(--warn)";
+        } else {
+          action = "Within threshold (verify rules)";
+          badgeClass = "badge ok";
+          badgeText = "Below Limit";
+          note = "Currently below the threshold. Confirm whether you have voluntarily opted into OSS or if domestic rules apply.";
+          els.meterBar.style.background = "var(--ok)";
+        }
+
+        els.statusBadge.className = badgeClass;
+        els.statusBadge.textContent = badgeText;
+        els.rAction.textContent = action;
+        els.rNote.textContent = note;
+
+        return { cc, name, rate, sales, threshold, pct: Number(pct.toFixed(1)), estVat: Number(estVat.toFixed(2)), action };
+      }
+
+      function getHistory() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+        catch { return []; }
+      }
+
+      function renderHistory() {
+        const list = getHistory();
+        if (!list.length) {
+          els.historyList.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">No saved snapshots yet.</div>`;
+          return;
+        }
+        els.historyList.innerHTML = list.map((item, i) => `
+          <div class="history-item">
+            <div><strong>${item.period || "Snapshot"}</strong> • ${item.cc} • ${fmtEur(item.sales)} (${item.pct}%) • ${item.action}</div>
+            <button type="button" class="btn" data-del="${i}">Remove</button>
+          </div>
+        `).join("");
+      }
+
+      [els.countrySelect, els.salesInput, els.thresholdInput, els.periodInput].forEach((el) => {
+        el.addEventListener("input", evaluate);
+        el.addEventListener("change", evaluate);
+      });
+
+      els.calcBtn.addEventListener("click", () => { evaluate(); setStatus("Monitor updated."); });
+
+      els.saveBtn.addEventListener("click", () => {
+        const res = evaluate();
+        const list = getHistory();
+        list.unshift({ ...res, period: els.periodInput.value.trim() || "Snapshot" });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
+        renderHistory();
+        setStatus("Snapshot saved.");
+      });
+
+      els.historyList.addEventListener("click", (e) => {
+        const idx = e.target.dataset.del;
+        if (idx === undefined) return;
+        const list = getHistory();
+        list.splice(Number(idx), 1);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        renderHistory();
+      });
+
+      els.copyBtn.addEventListener("click", async () => {
+        const res = evaluate();
+        const text = `OSS Monitor (${els.periodInput.value}): ${res.cc} | Sales: ${fmtEur(res.sales)} | ${res.pct}% of ${fmtEur(res.threshold)} | ${res.action}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          setStatus("Summary copied.");
+        } catch {
+          setStatus("Clipboard unavailable.");
+        }
+      });
+
+      els.csvBtn.addEventListener("click", () => {
+        const res = evaluate();
+        const rows = [
+          ["period", "country", "sales_eur", "threshold_eur", "pct", "vat_rate", "est_vat_eur", "action"],
+          [els.periodInput.value, res.cc, res.sales, res.threshold, res.pct, res.rate, res.estVat, res.action]
+        ];
+        const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "oss-threshold.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus("CSV exported.");
+      });
+
+      evaluate();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
