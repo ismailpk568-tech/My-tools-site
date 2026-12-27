@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>EuroIBAN Checker — IBAN Validator & SEPA Reference</title>
+  <meta name="description" content="Client-side IBAN MOD-97 checksum validator, SEPA zone indicator, and invoice payment reference helper." />
+  <link rel="canonical" href="https://eurokitpro.com/iban-checker/" />
+  <meta name="theme-color" content="#0b1020" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121930;
+      --panel-2: #182240;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #4f7cff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #152042 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    .page-container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 20px 16px calc(env(safe-area-inset-bottom) + 140px);
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .topbar h1 { margin: 0; font-size: 1.45rem; }
+    .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      min-width: 0;
+    }
+
+    .card + .card { margin-top: 16px; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.96rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .grid-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    button.btn, a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button.btn.primary, a.btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .badge.bad {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .result-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.9rem;
+    }
+
+    .kv:last-child { border-bottom: none; }
+    .kv span:first-child { color: var(--muted); }
+    .kv span:last-child { font-weight: 600; text-align: right; word-break: break-word; }
+
+    .note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(79, 124, 255, 0.12);
+      border: 1px solid rgba(79, 124, 255, 0.35);
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #86efac;
+      min-height: 20px;
+    }
+
+    footer.site-footer {
+      margin-top: 28px;
+      padding: 18px 4px 12px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    footer.site-footer a { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <header class="topbar">
+      <div>
+        <h1>EuroIBAN Checker</h1>
+        <p>IBAN MOD-97 Validator &amp; SEPA Reference • Local storage</p>
+      </div>
+      <nav class="nav-links" aria-label="Navigation">
+        <a href="/">EuroVAT Pro</a>
+        <a href="/invoice-generator/">EuroInvoice Pro</a>
+        <a href="/checker/">EuroVAT Checker</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <section class="card" aria-label="IBAN input">
+        <div style="margin-bottom:12px;">
+          <label for="ibanInput">IBAN Number</label>
+          <input id="ibanInput" type="text" value="DE89 3704 0044 0532 0130 00" autocomplete="off" />
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="amountInput">Amount (Optional)</label>
+            <input id="amountInput" type="text" value="1250.00 EUR" />
+          </div>
+          <div>
+            <label for="refInput">Invoice Reference</label>
+            <input id="refInput" type="text" value="INV-2026-041" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="checkBtn">Validate IBAN</button>
+          <button type="button" class="btn" id="saveBtn">Save to History</button>
+          <button type="button" class="btn" id="copyBtn">Copy SEPA Block</button>
+          <button type="button" class="btn" id="csvBtn">Export CSV</button>
+        </div>
+
+        <div class="actions">
+          <a class="btn primary" href="/invoice-generator/">Open Invoice Generator</a>
+          <a class="btn" href="/checker/">Check VAT ID</a>
+        </div>
+
+        <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="card" aria-label="Validation result">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong>Validation Result</strong>
+          <span class="badge warn" id="statusBadge">Checking...</span>
+        </div>
+
+        <div class="result-box">
+          <div class="kv"><span>Formatted IBAN</span><span id="rFormatted">—</span></div>
+          <div class="kv"><span>Country</span><span id="rCountry">—</span></div>
+          <div class="kv"><span>Length Check</span><span id="rLength">—</span></div>
+          <div class="kv"><span>MOD-97 Checksum</span><span id="rChecksum">—</span></div>
+          <div class="kv"><span>SEPA Zone</span><span id="rSepa">—</span></div>
+        </div>
+
+        <div class="note" id="rNote"></div>
+      </section>
+    </div>
+
+    <section class="card" aria-label="Recent IBAN checks">
+      <strong>Recent IBAN Checks (Local Browser)</strong>
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <strong>EuroIBAN Checker</strong> • <a href="/">EuroVAT Pro</a> • <a href="/invoice-generator/">EuroInvoice Pro</a> • <a href="/checker/">EuroVAT Checker</a> • <a href="/terms.html">Terms</a>
+      </div>
+      <div>
+        Checksum verification only — confirm beneficiary name and BIC with your bank before wiring funds.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "eurokit_iban_history_v1";
+
+      const LENGTHS = {
+        AT: 20, BE: 16, BG: 22, CH: 21, CY: 28, CZ: 24, DE: 22, DK: 18,
+        EE: 20, ES: 24, FI: 18, FR: 27, GB: 22, GI: 23, GR: 27, HR: 21,
+        HU: 28, IE: 22, IS: 26, IT: 27, LI: 21, LT: 20, LU: 20, LV: 21,
+        MC: 27, MT: 31, NL: 18, NO: 15, PL: 28, PT: 25, RO: 24, SE: 24,
+        SI: 19, SK: 24, SM: 27, VA: 22
+      };
+
+      const SEPA = new Set([
+        "AT","BE","BG","CH","CY","CZ","DE","DK","EE","ES","FI","FR","GI",
+        "GR","HR","HU","IE","IS","IT","LI","LT","LU","LV","MC","MT","NL",
+        "NO","PL","PT","RO","SE","SI","SK","SM","VA"
+      ]);
+
+      const els = {
+        ibanInput: document.getElementById("ibanInput"),
+        amountInput: document.getElementById("amountInput"),
+        refInput: document.getElementById("refInput"),
+        checkBtn: document.getElementById("checkBtn"),
+        saveBtn: document.getElementById("saveBtn"),
+        copyBtn: document.getElementById("copyBtn"),
+        csvBtn: document.getElementById("csvBtn"),
+        statusToast: document.getElementById("statusToast"),
+        statusBadge: document.getElementById("statusBadge"),
+        rFormatted: document.getElementById("rFormatted"),
+        rCountry: document.getElementById("rCountry"),
+        rLength: document.getElementById("rLength"),
+        rChecksum: document.getElementById("rChecksum"),
+        rSepa: document.getElementById("rSepa"),
+        rNote: document.getElementById("rNote"),
+        historyList: document.getElementById("historyList")
+      };
+
+      function normalizeIban(v) {
+        return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      }
+
+      function formatIban(norm) {
+        return norm.replace(/(.{4})/g, "$1 ").trim();
+      }
+
+      function mod97(norm) {
+        if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(norm)) return false;
+        const rearranged = norm.slice(4) + norm.slice(0, 4);
+        let remainder = "";
+        for (let i = 0; i < rearranged.length; i++) {
+          const ch = rearranged[i];
+          remainder += /[A-Z]/.test(ch) ? String(ch.charCodeAt(0) - 55) : ch;
+          if (remainder.length >= 9) {
+            remainder = String(Number(remainder) % 97);
+          }
+        }
+        return Number(remainder) % 97 === 1;
+      }
+
+      function setStatus(msg) {
+        els.statusToast.textContent = msg;
+        clearTimeout(setStatus._t);
+        setStatus._t = setTimeout(() => { els.statusToast.textContent = ""; }, 2600);
+      }
+
+      function evaluate() {
+        const norm = normalizeIban(els.ibanInput.value);
+        const cc = norm.slice(0, 2);
+        const expectedLen = LENGTHS[cc];
+        const lengthOk = expectedLen ? norm.length === expectedLen : norm.length >= 15 && norm.length <= 34;
+        const checksumOk = norm.length >= 5 && mod97(norm);
+        const valid = Boolean(norm && lengthOk && checksumOk);
+        const sepa = SEPA.has(cc);
+
+        els.rFormatted.textContent = norm ? formatIban(norm) : "—";
+        els.rCountry.textContent = cc || "—";
+        els.rLength.textContent = expectedLen ? `${norm.length} / ${expectedLen}` : `${norm.length} (generic)`;
+        els.rChecksum.textContent = norm ? (checksumOk ? "Passed (MOD-97)" : "Failed") : "—";
+        els.rSepa.textContent = sepa ? "Yes (SEPA)" : "Check bank / SWIFT";
+
+        if (!norm) {
+          els.statusBadge.className = "badge warn";
+          els.statusBadge.textContent = "Empty";
+          els.rNote.textContent = "Enter an IBAN to run length and MOD-97 checksum validation.";
+        } else if (valid) {
+          els.statusBadge.className = "badge ok";
+          els.statusBadge.textContent = "Valid IBAN";
+          els.rNote.textContent = sepa
+            ? "IBAN passes length and MOD-97 checks and is in the SEPA zone. Ready to paste into your invoice payment block."
+            : "IBAN passes length and MOD-97 checks. Confirm BIC/SWIFT and intermediary fees before sending.";
+        } else {
+          els.statusBadge.className = "badge bad";
+          els.statusBadge.textContent = "Invalid IBAN";
+          els.rNote.textContent = "Checksum or length did not match. Verify every character before initiating a bank transfer.";
+        }
+
+        return { norm, cc, valid, sepa };
+      }
+
+      function getHistory() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+        catch { return []; }
+      }
+
+      function renderHistory() {
+        const list = getHistory();
+        if (!list.length) {
+          els.historyList.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">No saved IBAN checks yet.</div>`;
+          return;
+        }
+        els.historyList.innerHTML = list.map((item, i) => `
+          <div class="history-item">
+            <div><strong>${formatIban(item.norm)}</strong> • ${item.cc} • ${item.valid ? "Valid" : "Invalid"} • ${item.sepa ? "SEPA" : "Non-SEPA"}</div>
+            <button type="button" class="btn" data-del="${i}">Remove</button>
+          </div>
+        `).join("");
+      }
+
+      [els.ibanInput, els.amountInput, els.refInput].forEach((el) => {
+        el.addEventListener("input", evaluate);
+        el.addEventListener("change", evaluate);
+      });
+
+      els.checkBtn.addEventListener("click", () => { evaluate(); setStatus("IBAN checked."); });
+
+      els.saveBtn.addEventListener("click", () => {
+        const res = evaluate();
+        if (!res.norm) return;
+        const list = getHistory();
+        list.unshift({ ...res, at: new Date().toISOString().slice(0, 16) });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
+        renderHistory();
+        setStatus("Saved to local history.");
+      });
+
+      els.historyList.addEventListener("click", (e) => {
+        const idx = e.target.dataset.del;
+        if (idx === undefined) return;
+        const list = getHistory();
+        list.splice(Number(idx), 1);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        renderHistory();
+      });
+
+      els.copyBtn.addEventListener("click", async () => {
+        const res = evaluate();
+        const block = [
+          `IBAN: ${formatIban(res.norm)}`,
+          `Amount: ${els.amountInput.value.trim() || "—"}`,
+          `Reference: ${els.refInput.value.trim() || "—"}`,
+          `Status: ${res.valid ? "Valid" : "Invalid"} (${res.sepa ? "SEPA" : "Check"})`
+        ].join("\n");
+        try {
+          await navigator.clipboard.writeText(block);
+          setStatus("SEPA block copied.");
+        } catch {
+          setStatus("Clipboard unavailable.");
+        }
+      });
+
+      els.csvBtn.addEventListener("click", () => {
+        const res = evaluate();
+        const rows = [
+          ["iban", "country", "valid", "sepa", "amount", "reference"],
+          [res.norm, res.cc, res.valid, res.sepa, els.amountInput.value, els.refInput.value]
+        ];
+        const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "iban-check.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus("CSV exported.");
+      });
+
+      evaluate();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
