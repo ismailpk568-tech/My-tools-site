@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="EuroInvoice Pro — Client-side EU VAT invoice generator with B2B Reverse Charge note, multi-line items, local save, CSV export, and print/PDF." />
+  <meta name="theme-color" content="#090e1c" />
+  <title>EuroInvoice Pro — EU VAT Invoice Generator</title>
+  <style>
+    :root {
+      --bg: #090e1c;
+      --surface: #10182d;
+      --surface-2: #16213d;
+      --surface-3: #1d2b4f;
+      --text: #f5f8ff;
+      --muted: #9eb0d1;
+      --accent: #4f8cff;
+      --accent-2: #22c55e;
+      --border: rgba(255, 255, 255, 0.11);
+      --ring: rgba(79, 140, 255, 0.35);
+      --shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(79, 140, 255, 0.18), transparent 40%),
+        radial-gradient(circle at 90% 8%, rgba(34, 197, 94, 0.12), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      padding: 24px 16px 76px;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      margin-bottom: 20px; padding: 16px 20px;
+      background: rgba(16, 24, 45, 0.88);
+      border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .logo {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #4f8cff, #1d4ed8); font-weight: 800; color: #fff;
+    }
+    h1 { margin: 0; font-size: clamp(20px, 3vw, 27px); }
+    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    .nav a {
+      color: var(--text); text-decoration: none; font-size: 13px; font-weight: 600;
+      padding: 8px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 18px; }
+    @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { margin: 0; font-size: 15.5px; font-weight: 700; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-size: 14px; margin-bottom: 12px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+
+    .toggle {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 11px 13px; border-radius: 12px; margin-bottom: 12px; cursor: pointer;
+    }
+    .toggle input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); }
+    .toggle strong { display: block; font-size: 13.5px; }
+    .toggle span { display: block; font-size: 12px; color: var(--muted); }
+
+    .items-wrap { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .item-row {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px;
+    }
+    .item-row input { margin-bottom: 8px; }
+    .item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 0; border-radius: 11px; padding: 10px 14px; font-weight: 600; font-size: 13px;
+      cursor: pointer; background: var(--accent); color: #fff;
+    }
+    button.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 7px 11px; font-size: 12px; }
+
+    /* Invoice Preview */
+    .inv-paper {
+      background: #fff; color: #0f172a; border-radius: 14px; padding: 24px;
+    }
+    .inv-top { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; }
+    .inv-top h2 { margin: 0; font-size: 22px; }
+    .inv-meta { text-align: right; font-size: 13px; color: #475569; }
+    .inv-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; font-size: 13.5px; }
+    .inv-parties small { display: block; color: #64748b; text-transform: uppercase; font-weight: 700; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th:last-child, td:last-child, th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3) { text-align: right; }
+    .inv-totals { margin-top: 14px; margin-left: auto; max-width: 280px; font-size: 14px; }
+    .inv-totals div { display: flex; justify-content: space-between; padding: 5px 0; }
+    .inv-totals .grand { font-weight: 800; font-size: 16px; border-top: 2px solid #0f172a; margin-top: 6px; padding-top: 8px; }
+    .inv-note { margin-top: 16px; padding: 11px 12px; background: #f8fafc; border-left: 3px solid #2563eb; font-size: 12.5px; color: #334155; }
+
+    .mt-18 { margin-top: 18px; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .saved-item {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 13px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+      margin-top: 8px; font-size: 13px;
+    }
+
+    .footer {
+      margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      color: var(--muted); font-size: 12.5px;
+    }
+    .footer a { color: var(--muted); text-decoration: none; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(16px);
+      background: #0b1326; color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .header, .grid > .card:first-child, .mt-18, .footer, .toast { display: none !important; }
+      .grid { grid-template-columns: 1fr; }
+      .card { border: 0; box-shadow: none; padding: 0; background: transparent; }
+      .inv-paper { border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">€I</div>
+        <div>
+          <h1>EuroInvoice Pro</h1>
+          <p class="subtitle">Client-side EU VAT invoice generator · Local storage &amp; print-ready PDF</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Site navigation">
+        <a href="../index.html">VAT Calculator</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../terms.html">Terms</a>
+      </nav>
+    </header>
+
+    <main class="grid">
+      <section class="card" aria-label="Invoice Details">
+        <div class="card-head">
+          <h2 class="card-title">Invoice Details</h2>
+          <button type="button" class="ghost" id="addItemBtn">+ Add Line</button>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="invNumber">Invoice #</label>
+            <input id="invNumber" type="text" value="INV-2026-001" />
+          </div>
+          <div>
+            <label for="invDate">Issue Date</label>
+            <input id="invDate" type="date" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="sellerName">Your Business / Freelancer</label>
+            <input id="sellerName" type="text" placeholder="e.g. Nordik Consulting GmbH" />
+          </div>
+          <div>
+            <label for="sellerVat">Your VAT ID</label>
+            <input id="sellerVat" type="text" placeholder="e.g. DE123456789" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="buyerName">Client Name</label>
+            <input id="buyerName" type="text" placeholder="e.g. Atelier Paris SAS" />
+          </div>
+          <div>
+            <label for="buyerVat">Client VAT ID</label>
+            <input id="buyerVat" type="text" placeholder="e.g. FR12345678901" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="currency">Currency</label>
+            <select id="currency">
+              <option value="EUR|€|en-IE" selected>EUR (€)</option>
+              <option value="GBP|£|en-GB">GBP (£)</option>
+              <option value="CHF|CHF |de-CH">CHF</option>
+              <option value="USD|$|en-US">USD ($)</option>
+            </select>
+          </div>
+          <div>
+            <label for="vatRate">VAT Rate %</label>
+            <input id="vatRate" type="number" step="0.5" min="0" max="100" value="19" />
+          </div>
+        </div>
+
+        <label class="toggle">
+          <input type="checkbox" id="reverseCharge" />
+          <div>
+            <strong>EU B2B Reverse Charge (0% VAT)</strong>
+            <span>Sets VAT to 0% and adds a standard reverse-charge notice to the invoice.</span>
+          </div>
+        </label>
+
+        <label>Line Items</label>
+        <div class="items-wrap" id="itemsWrap"></div>
+
+        <label for="notes">Payment / Footer Note</label>
+        <textarea id="notes" rows="2" placeholder="Payment due within 14 days via SEPA transfer."></textarea>
+
+        <div class="actions">
+          <button type="button" id="printBtn">Print / Save PDF</button>
+          <button type="button" class="secondary" id="saveBtn">Save Invoice</button>
+          <button type="button" class="secondary" id="csvBtn">Export CSV</button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Invoice Preview">
+        <div class="inv-paper">
+          <div class="inv-top">
+            <div>
+              <h2>INVOICE</h2>
+              <div id="pSeller" style="font-weight:700;margin-top:6px;">Your Business</div>
+              <div id="pSellerVat" style="font-size:12.5px;color:#475569;"></div>
+            </div>
+            <div class="inv-meta">
+              <div><strong id="pInvNo">INV-2026-001</strong></div>
+              <div>Date: <span id="pDate"></span></div>
+            </div>
+          </div>
+
+          <div class="inv-parties">
+            <div>
+              <small>Bill To</small>
+              <div id="pBuyer" style="font-weight:700;">Client Name</div>
+              <div id="pBuyerVat" style="font-size:12.5px;color:#475569;"></div>
+            </div>
+            <div style="text-align:right;">
+              <small>Tax Treatment</small>
+              <div id="pTaxMode">Standard VAT (19%)</div>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="pItems"></tbody>
+          </table>
+
+          <div class="inv-totals">
+            <div><span>Subtotal (Net)</span><strong id="pSub">€0.00</strong></div>
+            <div><span>VAT</span><strong id="pVat">€0.00</strong></div>
+            <div class="grand"><span>Total Due</span><span id="pTotal">€0.00</span></div>
+          </div>
+
+          <div class="inv-note" id="pNote">Payment due within 14 days via SEPA transfer.</div>
+        </div>
+      </section>
+    </main>
+
+    <section class="card mt-18" aria-label="Saved Invoices">
+      <div class="card-head">
+        <h2 class="card-title">Saved Invoices (Browser Storage)</h2>
+        <button type="button" class="ghost" id="clearBtn">Clear All</button>
+      </div>
+      <div id="savedList"></div>
+    </section>
+
+    <footer class="footer">
+      <span>EuroInvoice Pro · 100% client-side; verify statutory invoice wording with your accountant.</span>
+      <span><a href="../index.html">EuroVAT Pro</a> · <a href="../privacy.html">Privacy</a> · <a href="../terms.html">Terms</a></span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const KEY = "euroinvoice_pro_v1";
+    const $ = (id) => document.getElementById(id);
+    const itemsWrap = $("itemsWrap");
+    const toastEl = $("toast");
+
+    const fields = ["invNumber", "invDate", "sellerName", "sellerVat", "buyerName", "buyerVat", "currency", "vatRate", "reverseCharge", "notes"];
+    $("invDate").value = new Date().toISOString().slice(0, 10);
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    function cur() {
+      const [code, sym, loc] = $("currency").value.split("|");
+      return { code, sym, loc };
+    }
+
+    function fmt(n) {
+      const { sym, loc } = cur();
+      return sym + Number(n || 0).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function addLine(desc = "Advisory / SaaS service", qty = 1, price = 1000) {
+      const row = document.createElement("div");
+      row.className = "item-row";
+      row.innerHTML = `
+        <input type="text" class="i-desc" value="${desc.replace(/"/g, "&quot;")}" placeholder="Item description" />
+        <div class="item-foot">
+          <div style="display:flex;gap:8px;flex:1;">
+            <input type="number" class="i-qty" min="0" step="0.5" value="${qty}" style="margin:0;max-width:95px;" aria-label="Quantity" />
+            <input type="number" class="i-price" min="0" step="0.01" value="${price}" style="margin:0;" aria-label="Unit price" />
+          </div>
+          <button type="button" class="ghost i-del">Remove</button>
+        </div>
+      `;
+      row.querySelector(".i-del").onclick = () => { row.remove(); render(); };
+      row.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", render));
+      itemsWrap.appendChild(row);
+      render();
+    }
+
+    function getItems() {
+      return [...itemsWrap.querySelectorAll(".item-row")].map((r) => ({
+        desc: r.querySelector(".i-desc").value.trim() || "Line item",
+        qty: Math.max(0, parseFloat(r.querySelector(".i-qty").value) || 0),
+        price: Math.max(0, parseFloat(r.querySelector(".i-price").value) || 0)
+      }));
+    }
+
+    function render() {
+      const rc = $("reverseCharge").checked;
+      const rate = rc ? 0 : Math.max(0, parseFloat($("vatRate").value) || 0);
+      const items = getItems();
+
+      $("pInvNo").textContent = $("invNumber").value.trim() || "INV-001";
+      $("pDate").textContent = $("invDate").value || "-";
+      $("pSeller").textContent = $("sellerName").value.trim() || "Your Business";
+      $("pSellerVat").textContent = $("sellerVat").value.trim() ? `VAT ID: ${$("sellerVat").value.trim().toUpperCase()}` : "";
+      $("pBuyer").textContent = $("buyerName").value.trim() || "Client Name";
+      $("pBuyerVat").textContent = $("buyerVat").value.trim() ? `VAT ID: ${$("buyerVat").value.trim().toUpperCase()}` : "";
+
+      let sub = 0;
+      $("pItems").innerHTML = items.map((it) => {
+        const lineTotal = it.qty * it.price;
+        sub += lineTotal;
+        return `<tr><td>${it.desc}</td><td>${it.qty}</td><td>${fmt(it.price)}</td><td>${fmt(lineTotal)}</td></tr>`;
+      }).join("");
+
+      const vat = sub * (rate / 100);
+      const total = sub + vat;
+
+      $("pTaxMode").textContent = rc ? "Reverse Charge (0% VAT)" : `Standard VAT (${rate}%)`;
+      $("pSub").textContent = fmt(sub);
+      $("pVat").textContent = fmt(vat);
+      $("pTotal").textContent = fmt(total);
+
+      const baseNote = $("notes").value.trim() || "Payment due within 14 days via SEPA transfer.";
+      const rcNote = rc ? " Reverse charge applies (EU VAT Directive Art. 196) — recipient accounts for VAT." : "";
+      $("pNote").textContent = baseNote + rcNote;
+
+      return { invNumber: $("pInvNo").textContent, date: $("pDate").textContent, currency: cur().code, sub: Number(sub.toFixed(2)), vat: Number(vat.toFixed(2)), total: Number(total.toFixed(2)), rate };
+    }
+
+    function readSaved() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; }
+    }
+
+    function renderSaved() {
+      const list = readSaved();
+      if (!list.length) {
+        $("savedList").innerHTML = `<p class="muted" style="margin:4px 0 0;">No saved invoices yet.</p>`;
+        return;
+      }
+      $("savedList").innerHTML = list.map((inv, i) => `
+        <div class="saved-item">
+          <div><strong>${inv.invNumber}</strong> · <span class="muted">${inv.date} · ${inv.currency}</span></div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <strong>${inv.total.toFixed(2)} ${inv.currency}</strong>
+            <button type="button" class="ghost" data-del="${i}">Delete</button>
+          </div>
+        </div>
+      `).join("");
+      $("savedList").querySelectorAll("[data-del]").forEach((b) => {
+        b.onclick = () => {
+          const next = readSaved().filter((_, idx) => idx !== Number(b.dataset.del));
+          localStorage.setItem(KEY, JSON.stringify(next));
+          renderSaved();
+          toast("Deleted invoice");
+        };
+      });
+    }
+
+    $("addItemBtn").onclick = () => addLine("", 1, 0);
+    $("printBtn").onclick = () => window.print();
+    $("saveBtn").onclick = () => {
+      const snap = render();
+      const next = [snap, ...readSaved()].slice(0, 20);
+      localStorage.setItem(KEY, JSON.stringify(next));
+      renderSaved();
+      toast("Invoice saved locally");
+    };
+    $("csvBtn").onclick = () => {
+      const rows = readSaved().length ? readSaved() : [render()];
+      const cols = ["invNumber", "date", "currency", "rate", "sub", "vat", "total"];
+      const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => `"${r[c] ?? ""}"`).join(","))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "euroinvoice-pro.csv";
+      a.click();
+      toast("CSV exported");
+    };
+    $("clearBtn").onclick = () => { localStorage.removeItem(KEY); renderSaved(); toast("Cleared saved invoices"); };
+
+    fields.forEach((id) => $(id).addEventListener("input", render));
+    fields.forEach((id) => $(id).addEventListener("change", render));
+
+    addLine();
+    renderSaved();
+  </script>
+</body>
+</html>
