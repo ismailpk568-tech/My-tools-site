@@ -1,11 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Privacy Policy for EuroVAT Pro — client-side EU VAT calculator, local storage, cookies, and advertising disclosures." />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GBREZ1BCDD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-GBREZ1BCDD');
+  </script>
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Privacy Policy for EuroKitPro — browser-based European business tools, analytics disclosure, and data handling." />
   <meta name="theme-color" content="#090e1c" />
-  <title>Privacy Policy — EuroVAT Pro</title>
+  <link rel="canonical" href="https://eurokitpro.com/privacy.html" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Privacy Policy — EuroKitPro</title>
   <style>
     :root {
       --bg: #090e1c;
@@ -17,103 +28,129 @@
       --border: rgba(255, 255, 255, 0.11);
       --radius: 16px;
     }
+
     * { box-sizing: border-box; }
-    body {
+
+    html, body {
       margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 10% 0%, rgba(79, 140, 255, 0.16), transparent 40%),
-        var(--bg);
+      padding: 0;
+      background: radial-gradient(circle at 10% 0%, #162447 0%, var(--bg) 58%);
       color: var(--text);
-      padding: 24px 16px 64px;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100%;
       line-height: 1.65;
     }
-    .container { max-width: 860px; margin: 0 auto; }
-    .header, .card {
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 18px 72px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 24px;
+      margin-bottom: 16px;
     }
-    .header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      margin-bottom: 18px;
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
     }
-    h1 { margin: 0; font-size: 26px; }
-    .muted { color: var(--muted); font-size: 13.5px; }
-    .nav a {
-      color: var(--text); text-decoration: none; font-size: 13.5px; font-weight: 600;
-      padding: 8px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
-      margin-left: 6px;
+
+    h2 {
+      margin: 22px 0 8px;
+      font-size: 1.15rem;
     }
-    h2 { font-size: 18px; margin: 22px 0 8px; }
-    h2:first-child { margin-top: 0; }
-    p, li { color: #dce6f8; font-size: 14.5px; }
-    ul { padding-left: 20px; margin: 6px 0 14px; }
+
+    p, li {
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    strong {
+      color: var(--text);
+    }
+
+    a {
+      color: var(--accent);
+    }
+
     .footer {
-      margin-top: 24px; color: var(--muted); font-size: 12.5px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 24px;
     }
-    .footer a { color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div>
-        <h1>Privacy Policy</h1>
-        <p class="muted">EuroVAT Pro · Last updated: December 27, 2026</p>
-      </div>
-      <nav class="nav" aria-label="Page navigation">
-        <a href="./index.html">Calculator</a>
-        <a href="./terms.html">Terms</a>
+  <main class="container">
+    <header class="topbar">
+      <a class="brand" href="/">EuroKitPro</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/fx-converter/">FX Converter</a>
+        <a href="/iban-checker/">IBAN Checker</a>
+        <a href="/invoice-generator/">Invoice Generator</a>
+        <a href="/late-fee-calculator/">Late Fee</a>
+        <a href="/oss-monitor/">OSS Monitor</a>
       </nav>
     </header>
 
-    <main class="card">
-      <h2>1. Client-Side Processing (GDPR-Friendly)</h2>
-      <p>
-        EuroVAT Pro is designed to run directly inside your browser. VAT calculations, reverse-charge syntax checks,
-        invoice references, and VAT IDs you enter are processed locally on your device and are not transmitted to an
-        application backend by this calculator.
-      </p>
+    <section class="card">
+      <h1>Privacy Policy</h1>
+      <p><strong>Last updated:</strong> December 2026</p>
+      <p>EuroKitPro provides browser-based European business and reference utilities. Most calculations run locally in your browser without requiring user accounts.</p>
 
-      <h2>2. Local Storage</h2>
-      <p>
-        When you click <strong>Save Record</strong>, your calculation history is stored in your browser's
-        <code>localStorage</code> under a local key so you can reload or export CSV files later. You can delete
-        individual entries or clear all saved records at any time.
-      </p>
+      <h2>Analytics &amp; Traffic Measurement</h2>
+      <p>We use Google Analytics (Measurement ID: <strong>G-GBREZ1BCDD</strong>) to measure aggregated traffic and tool usage on EuroKitPro. No account registration or payment card details are collected through analytics.</p>
+      <p>ہم EuroKitPro پر مجموعی ٹریفک اور ٹولز کے استعمال کا جائزہ لینے کے لیے Google Analytics (<strong>G-GBREZ1BCDD</strong>) استعمال کرتے ہیں۔</p>
 
-      <h2>3. Hosting &amp; Infrastructure Logs</h2>
-      <p>
-        Static files are delivered over HTTPS via hosting and CDN infrastructure (such as Cloudflare). Standard,
-        minimal network telemetry (for example, IP address, user agent, and request timestamps) may be processed for
-        security, DDoS protection, and delivery reliability.
-      </p>
+      <h2>Cookies &amp; Local Storage</h2>
+      <p>Analytics services may set standard measurement cookies or similar browser storage to distinguish page views and sessions. You can block or clear cookies in your browser settings at any time.</p>
 
-      <h2>4. Cookies &amp; Advertising (Google AdSense)</h2>
-      <p>
-        If advertising services such as Google AdSense are enabled on this site, third-party vendors (including Google)
-        may use cookies or similar technologies to serve ads based on prior visits to this or other websites.
-      </p>
-      <ul>
-        <li>Users in the EEA/UK should be presented with an appropriate consent choice where required before personalized ads load.</li>
-        <li>You can manage ad preferences via <a href="https://adssettings.google.com/" rel="noopener noreferrer" target="_blank">Google Ads Settings</a> or your browser cookie controls.</li>
-      </ul>
-
-      <h2>5. Your Rights &amp; Contact</h2>
-      <p>
-        Under GDPR and applicable data protection laws, you may have rights to access, rectify, export, or erase personal
-        data. For privacy inquiries regarding this site, contact: <strong>support@eurovatpro.example</strong> (update with
-        your real domain email once your custom domain is live).
-      </p>
-    </main>
+      <h2>Contact</h2>
+      <p>For questions about this policy, review the main site at <a href="https://eurokitpro.com/">eurokitpro.com</a> or consult our <a href="/terms.html">Terms</a> page.</p>
+    </section>
 
     <footer class="footer">
-      <span>EuroVAT Pro</span>
-      <span><a href="./index.html">Home</a> · <a href="./terms.html">Terms</a></span>
+      <a href="/">Home</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
     </footer>
-  </div>
+  </main>
 </body>
 </html>
