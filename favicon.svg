@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="EuroKitPro EKP Logo">
+  <defs>
+    <!-- Background Gradients -->
+    <linearGradient id="darkBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#121b2d" />
+      <stop offset="50%" stop-color="#0a101d" />
+      <stop offset="100%" stop-color="#070b14" />
+    </linearGradient>
+    <linearGradient id="innerGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a4b7c" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#0e1b30" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#162c50" stop-opacity="0.4"/>
+    </linearGradient>
+
+    <!-- Bevel & Letter Gradients -->
+    <linearGradient id="whiteBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="40%" stop-color="#e2e8f0" />
+      <stop offset="70%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+    <linearGradient id="blueK" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="50%" stop-color="#1d4ed8" />
+      <stop offset="100%" stop-color="#172554" />
+    </linearGradient>
+    <linearGradient id="cyanP" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="40%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="goldOrbit" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="25%" stop-color="#fbbf24" />
+      <stop offset="65%" stop-color="#d97706" />
+      <stop offset="100%" stop-color="#b45309" />
+    </linearGradient>
+
+    <!-- Light/Glow Filters -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Outer Squircle Container -->
+  <rect x="56" y="56" width="400" height="400" rx="90" fill="url(#darkBg)" stroke="#0f1f3a" stroke-width="4" />
+  
+  <!-- Outer Double Rim / Bevel -->
+  <rect x="68" y="68" width="376" height="376" rx="78" fill="url(#innerGlow)" stroke="#1e3a68" stroke-width="3" opacity="0.9" />
+  <rect x="74" y="74" width="364" height="364" rx="72" fill="none" stroke="#2563eb" stroke-width="1.5" opacity="0.5" />
+
+  <!-- Neon Cyan Accent Highlights (Top & Bottom) -->
+  <path d="M140 70 L372 70" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" filter="url(#glow)" opacity="0.8" />
+  <path d="M140 442 L372 442" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" filter="url(#glow)" opacity="0.8" />
+
+  <!-- Letter E (Left, 3D Beveled White) -->
+  <g id="letter-E">
+    <!-- Base block of E -->
+    <path d="M116 188h76v24h-44v24h36v22h-36v26h46v26h-78z" fill="url(#whiteBevel)" />
+    <!-- Small Top accent / notch on E -->
+    <rect x="116" y="166" width="32" height="14" fill="#ffffff" />
+    <polygon points="116,188 192,188 184,196 124,196" fill="#f8fafc" opacity="0.7"/>
+    <polygon points="116,212 116,286 124,278 124,220" fill="#cbd5e1" />
+  </g>
+
+  <!-- Letter K (Center, Blue 3D Geometric) -->
+  <g id="letter-K">
+    <path d="M200 188h22v122h-22z" fill="url(#blueK)" />
+    <polygon points="222,250 288,188 316,188 238,258" fill="url(#blueK)" />
+    <polygon points="230,254 314,310 286,310 216,258" fill="#1d4ed8" />
+    <polygon points="222,250 288,188 274,188 222,238" fill="#60a5fa" opacity="0.6"/>
+  </g>
+
+  <!-- Golden Orbit Loop (Intertwined) -->
+  <path d="M166 330 C130 350, 160 374, 220 350 C290 320, 320 250, 332 170 C340 144, 320 134, 298 152" 
+        fill="none" stroke="url(#goldOrbit)" stroke-width="16" stroke-linecap="round" filter="url(#glow)" />
+
+  <!-- Letter P (Right, Cyan Curved Bevel) -->
+  <g id="letter-P">
+    <path d="M306 188h54c28 0 46 16 46 38s-18 38-46 38h-28v36h-26z" fill="url(#cyanP)" />
+    <!-- P Inner hole -->
+    <path d="M332 208h24c14 0 22 6 22 18s-8 18-22 18h-24z" fill="#0c182c" />
+    <!-- Highlight on P upper curve -->
+    <path d="M306 188 C330 188, 380 188, 396 202 C406 212, 406 224, 398 236" fill="none" stroke="#7dd3fc" stroke-width="3" opacity="0.8" />
+  </g>
+
+  <!-- Orbit Forefront Overlap (To make it wrap in front) -->
+  <path d="M250 230 C270 200, 305 165, 332 170" 
+        fill="none" stroke="url(#goldOrbit)" stroke-width="16" stroke-linecap="round" />
+</svg>
