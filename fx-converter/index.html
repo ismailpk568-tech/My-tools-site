@@ -494,5 +494,64 @@
       renderHistory();
     })();
   </script>
+  <div id="fx-status" style="font-size:0.9rem;opacity:0.85;margin-top:8px;text-align:center;">
+  ECB reference rates loading...
+</div>
+<script>
+const FALLBACK_EUR_RATES = {
+  USD: 1.08,
+  GBP: 0.85,
+  CHF: 0.94,
+  JPY: 162.0,
+  PKR: 300.0
+};
+
+async function fetchLiveFx(amount, from, to) {
+  const statusEl = document.getElementById('fx-status');
+  const numAmount = Number(amount);
+
+  if (!Number.isFinite(numAmount) || numAmount <= 0) {
+    return { converted: 0, rate: 1, source: 'input' };
+  }
+
+  if (from === to) {
+    if (statusEl) statusEl.textContent = 'Same currency selected (1:1).';
+    return { converted: numAmount, rate: 1, source: 'identity' };
+  }
+
+  if (statusEl) statusEl.textContent = 'Fetching live ECB rates...';
+
+  try {
+    const url = `https://api.frankfurter.app/latest?amount=${encodeURIComponent(numAmount)}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+
+    const data = await res.json();
+    const converted = data.rates?.[to];
+    if (typeof converted !== 'number') throw new Error('Missing rate');
+
+    const rate = converted / numAmount;
+    if (statusEl) {
+      statusEl.textContent = `Live ECB rate: 1 ${from} = ${rate.toFixed(4)} ${to} (Updated: ${data.date})`;
+    }
+    return { converted, rate, date: data.date, source: 'frankfurter' };
+  } catch (err) {
+    const fromInEur = from === 'EUR' ? 1 : (FALLBACK_EUR_RATES[from] ? 1 / FALLBACK_EUR_RATES[from] : null);
+    const toInEur = to === 'EUR' ? 1 : (FALLBACK_EUR_RATES[to] ?? null);
+
+    if (fromInEur && toInEur) {
+      const rate = fromInEur * toInEur;
+      const converted = numAmount * rate;
+      if (statusEl) {
+        statusEl.textContent = `Offline fallback estimate: 1 ${from} ≈ ${rate.toFixed(4)} ${to}`;
+      }
+      return { converted, rate, source: 'fallback' };
+    }
+
+    if (statusEl) statusEl.textContent = 'Live rate unavailable right now.';
+    return null;
+  }
+}
+</script>
 </body>
 </html>
