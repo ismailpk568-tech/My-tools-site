@@ -1,4 +1,14 @@
 User-agent: *
 Allow: /
 
+# Existing 8 EuroKitPro tools
+Allow: /
+Allow: /vat-rates/
+Allow: /fx-converter/
+Allow: /iban-checker/
+Allow: /vat-checker/
+Allow: /oss-monitor/
+Allow: /late-fee/
+Allow: /image-to-pdf/
+
 Sitemap: https://eurokitpro.com/sitemap.xml
