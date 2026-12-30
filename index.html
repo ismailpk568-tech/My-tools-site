@@ -23,10 +23,10 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "EuroInvoice Pro — EuroKitPro",
+    "name": "EuroKitPro",
     "url": "https://eurokitpro.com/",
     "applicationCategory": "BusinessApplication",
-    "description": "Browser-based EU VAT invoice generator with reverse-charge support, CSV export, and print/PDF layout."
+    "description": "Browser-based EU invoice, VAT, IBAN, and FX reference utilities with reverse-charge invoice generation, CSV export, and print/PDF layout."
   }
   </script>
 
@@ -69,14 +69,33 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 18px;
-      padding: 14px 16px;
+      padding: 16px 18px;
       border-radius: 16px;
-      background: rgba(18, 25, 48, 0.85);
+      background: rgba(18, 25, 48, 0.88);
       border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
     }
 
-    .topbar h1 { margin: 0; font-size: 1.42rem; }
-    .topbar p { margin: 3px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h1 { margin: 0; font-size: 1.48rem; letter-spacing: -0.01em; }
+    .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(79, 124, 255, 0.16);
+      color: #bfdbfe;
+      border: 1px solid rgba(79, 124, 255, 0.35);
+    }
 
     .nav-links {
       display: flex;
@@ -92,9 +111,13 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.03);
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
-    .nav-links a:hover { border-color: var(--accent); }
+    .nav-links a:hover {
+      border-color: var(--accent);
+      background: rgba(79, 124, 255, 0.12);
+    }
 
     .layout {
       display: grid;
@@ -145,6 +168,11 @@
       background: var(--panel-2);
       color: var(--text);
       font-size: 0.94rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
     }
 
     input:disabled {
@@ -288,6 +316,8 @@
       cursor: pointer;
     }
 
+    button.btn:hover { border-color: var(--accent); }
+
     button.btn.primary {
       background: var(--accent);
       border-color: var(--accent);
@@ -300,7 +330,6 @@
       min-height: 18px;
     }
 
-    /* Invoice Preview */
     .invoice-paper {
       background: var(--paper);
       border: 1px solid var(--border);
@@ -470,6 +499,7 @@
     }
 
     footer.site-footer a { color: var(--text); text-decoration: none; }
+    footer.site-footer a:hover { text-decoration: underline; }
 
     @media print {
       body { background: #fff !important; color: #111827 !important; }
@@ -488,13 +518,17 @@
   <div class="page-container">
     <header class="topbar">
       <div>
-        <h1>EuroInvoice Pro</h1>
-        <p>EU VAT Invoice Generator • Local browser storage • Print / PDF &amp; CSV ready</p>
+        <div class="brand-row">
+          <h1>EuroKitPro</h1>
+          <span class="badge-pill">EU VAT Invoice Generator</span>
+        </div>
+        <p>EU Invoice, IBAN, FX &amp; VAT Tools • Local browser storage • Print / PDF &amp; CSV ready</p>
       </div>
       <nav class="nav-links" aria-label="Navigation">
         <a href="/vat-rates/">VAT Rates</a>
         <a href="/fx-converter/">FX Converter</a>
         <a href="/iban-checker/">IBAN Checker</a>
+        <a href="/tool-7/">Tool 7</a>
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>
       </nav>
@@ -646,7 +680,7 @@
 
     <footer class="site-footer">
       <div>
-        <strong>EuroKitPro</strong> • <a href="/fx-converter/">FX Converter</a> · <a href="/iban-checker/">IBAN Checker</a> · <a href="/vat-rates/">VAT Rates</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/ads.txt">ads.txt</a>
+        <strong>EuroKitPro</strong> • <a href="/fx-converter/">FX Converter</a> · <a href="/iban-checker/">IBAN Checker</a> · <a href="/vat-rates/">VAT Rates</a> · <a href="/tool-7/">Tool 7</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/ads.txt">ads.txt</a>
       </div>
       <div>
         Reference tool only — always verify VAT rules, VIES numbers, and invoice requirements with a qualified accountant.
