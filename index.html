@@ -2,18 +2,34 @@
 <html lang="en">
 <head>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N7LXM2C4"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
+
+  <!-- Google AdSense (replace ca-pub-XXXXXXXXXXXXXXXX with your Publisher ID when ready) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>EuroKitPro — EU Invoice, IBAN & VAT Tools</title>
-  <meta name="description" content="Free browser-based European business tools: invoice generator, IBAN checker, FX converter, OSS monitor, and late-fee calculator." />
+  <title>EuroKitPro — EU Invoice, IBAN &amp; VAT Tools</title>
+  <meta name="description" content="Free browser-based European business tools: EU VAT invoice generator, IBAN checker, FX converter, VAT rates, and reverse-charge ready PDF export." />
   <link rel="canonical" href="https://eurokitpro.com/" />
   <meta name="theme-color" content="#0b1020" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "EuroInvoice Pro — EuroKitPro",
+    "url": "https://eurokitpro.com/",
+    "applicationCategory": "BusinessApplication",
+    "description": "Browser-based EU VAT invoice generator with reverse-charge support, CSV export, and print/PDF layout."
+  }
+  </script>
+
   <style>
     :root {
       --bg: #0b1020;
@@ -41,9 +57,9 @@
     }
 
     .page-container {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 20px 16px calc(env(safe-area-inset-bottom) + 140px);
+      padding: 20px 16px calc(var(--safe-bottom) + 120px);
     }
 
     .topbar {
@@ -53,9 +69,13 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(18, 25, 48, 0.85);
+      border: 1px solid var(--border);
     }
 
-    .topbar h1 { margin: 0; font-size: 1.4rem; }
+    .topbar h1 { margin: 0; font-size: 1.42rem; }
     .topbar p { margin: 3px 0 0; color: var(--muted); font-size: 0.88rem; }
 
     .nav-links {
@@ -73,6 +93,8 @@
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.03);
     }
+
+    .nav-links a:hover { border-color: var(--accent); }
 
     .layout {
       display: grid;
@@ -271,6 +293,13 @@
       border-color: var(--accent);
     }
 
+    .status-toast {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #86efac;
+      min-height: 18px;
+    }
+
     /* Invoice Preview */
     .invoice-paper {
       background: var(--paper);
@@ -333,7 +362,6 @@
     table.inv-table th.col-total,
     table.inv-table td.col-total {
       white-space: nowrap;
-      flex-shrink: 0;
       text-align: right;
     }
 
@@ -341,10 +369,7 @@
     table.inv-table th.col-price, table.inv-table td.col-price { width: 92px; }
     table.inv-table th.col-total, table.inv-table td.col-total { width: 100px; font-weight: 600; }
 
-    /* Stacked line items on narrow mobile (< 480px) */
-    .mobile-items {
-      display: none;
-    }
+    .mobile-items { display: none; }
 
     @media (max-width: 479px) {
       .table-wrap { display: none; }
@@ -358,28 +383,18 @@
         padding-bottom: 10px;
       }
       .m-item-desc {
-        min-width: 0;
         overflow-wrap: break-word;
-        word-break: normal;
         font-weight: 600;
         margin-bottom: 6px;
       }
       .m-item-meta {
         display: flex;
         justify-content: space-between;
-        align-items: center;
         gap: 8px;
         font-size: 0.84rem;
         color: var(--muted);
       }
-      .m-item-meta span {
-        white-space: nowrap;
-        flex-shrink: 0;
-      }
-      .m-item-total {
-        color: var(--text);
-        font-weight: 600;
-      }
+      .m-item-total { color: var(--text); font-weight: 600; }
     }
 
     .totals {
@@ -413,8 +428,6 @@
       border: 1px solid rgba(34, 197, 94, 0.5);
       background: rgba(34, 197, 94, 0.12);
       font-size: 0.85rem;
-      overflow-wrap: break-word;
-      word-break: normal;
     }
 
     .saved-list {
@@ -437,6 +450,14 @@
       font-size: 0.86rem;
     }
 
+    details {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    details:first-of-type { border-top: 0; }
+    summary { cursor: pointer; font-weight: 600; }
+    details p { margin: 8px 0 0; color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
+
     footer.site-footer {
       margin-top: 28px;
       padding: 18px 4px 12px;
@@ -448,60 +469,18 @@
       gap: 6px;
     }
 
-    footer.site-footer a { color: var(--text); }
+    footer.site-footer a { color: var(--text); text-decoration: none; }
 
     @media print {
-      body {
-        background: #fff !important;
-        color: #111827 !important;
-      }
-      .page-container {
-        max-width: 100%;
-        padding: 0 !important;
-      }
-      .topbar, .editor-col, .actions, .saved-card, footer.site-footer, .mobile-items {
-        display: none !important;
-      }
-      .table-wrap {
-        display: block !important;
-        overflow: visible !important;
-      }
+      body { background: #fff !important; color: #111827 !important; }
+      .page-container { max-width: 100%; padding: 0 !important; }
+      .topbar, .editor-col, .actions, .saved-card, .faq-card, footer.site-footer, .mobile-items { display: none !important; }
+      .table-wrap { display: block !important; overflow: visible !important; }
       .layout { display: block !important; }
-      .card, .invoice-paper {
-        background: #fff !important;
-        color: #111827 !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-      }
-      table.inv-table {
-        min-width: 0 !important;
-      }
-      table.inv-table th,
-      table.inv-table td {
-        border-bottom-color: #d1d5db !important;
-        padding: 8px 6px !important;
-      }
-      table.inv-table th.col-desc,
-      table.inv-table td.col-desc {
-        min-width: 0;
-        overflow-wrap: break-word;
-        word-break: normal;
-      }
-      table.inv-table th.col-qty,
-      table.inv-table td.col-qty,
-      table.inv-table th.col-price,
-      table.inv-table td.col-price,
-      table.inv-table th.col-total,
-      table.inv-table td.col-total {
-        white-space: nowrap;
-        flex-shrink: 0;
-      }
-      .rc-notice {
-        background: #f3f4f6 !important;
-        color: #111827 !important;
-        border-color: #9ca3af !important;
-      }
+      .card, .invoice-paper { background: #fff !important; color: #111827 !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
+      table.inv-table { min-width: 0 !important; }
+      table.inv-table th, table.inv-table td { border-bottom-color: #d1d5db !important; }
+      .rc-notice { background: #f3f4f6 !important; color: #111827 !important; border-color: #9ca3af !important; }
     }
   </style>
 </head>
@@ -510,11 +489,12 @@
     <header class="topbar">
       <div>
         <h1>EuroInvoice Pro</h1>
-        <p>EU VAT Invoice Generator • Local storage • Print / PDF ready</p>
+        <p>EU VAT Invoice Generator • Local browser storage • Print / PDF &amp; CSV ready</p>
       </div>
       <nav class="nav-links" aria-label="Navigation">
-        <a href="/">EuroVAT Pro</a>
-              <a href="/vat-rates/">VAT Rates</a>
+        <a href="/vat-rates/">VAT Rates</a>
+        <a href="/fx-converter/">FX Converter</a>
+        <a href="/iban-checker/">IBAN Checker</a>
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>
       </nav>
@@ -589,6 +569,7 @@
           <button type="button" class="btn" id="exportCsvBtn">Export CSV</button>
           <button type="button" class="btn primary" id="printPdfBtn">Print / Save PDF</button>
         </div>
+        <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
       </section>
 
       <section class="card" aria-label="Invoice preview">
@@ -651,9 +632,21 @@
       <div class="saved-list" id="savedList"></div>
     </section>
 
+    <section class="card faq-card" aria-label="Frequently asked questions">
+      <strong style="display:block;margin-bottom:6px;">Quick Notes &amp; FAQ</strong>
+      <details>
+        <summary>Is my invoice data uploaded to a server?</summary>
+        <p>No. Drafts and saved invoices stay in your browser's local storage unless you export CSV or print/save PDF.</p>
+      </details>
+      <details>
+        <summary>When does EU B2B Reverse Charge apply?</summary>
+        <p>Typically for eligible cross-border B2B supplies where both parties have valid VAT IDs; always verify VIES status and local rules.</p>
+      </details>
+    </section>
+
     <footer class="site-footer">
       <div>
-        <strong>EuroInvoice Pro</strong> • <a href="/">EuroVAT Pro</a> • <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
+        <strong>EuroKitPro</strong> • <a href="/fx-converter/">FX Converter</a> · <a href="/iban-checker/">IBAN Checker</a> · <a href="/vat-rates/">VAT Rates</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/ads.txt">ads.txt</a>
       </div>
       <div>
         Reference tool only — always verify VAT rules, VIES numbers, and invoice requirements with a qualified accountant.
@@ -680,6 +673,7 @@
         saveInvoiceBtn: document.getElementById("saveInvoiceBtn"),
         exportCsvBtn: document.getElementById("exportCsvBtn"),
         printPdfBtn: document.getElementById("printPdfBtn"),
+        statusToast: document.getElementById("statusToast"),
         savedList: document.getElementById("savedList"),
         pSeller: document.getElementById("pSeller"),
         pSellerVat: document.getElementById("pSellerVat"),
@@ -699,9 +693,21 @@
 
       els.invoiceDate.value = new Date().toISOString().slice(0, 10);
 
-      let items = [
-        { desc: "Advisory / SaaS service", qty: 1, price: 850 }
-      ];
+      let items = [{ desc: "Advisory / SaaS service", qty: 1, price: 850 }];
+
+      function escHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function notify(msg) {
+        els.statusToast.textContent = msg;
+        window.clearTimeout(notify._t);
+        notify._t = window.setTimeout(() => { els.statusToast.textContent = ""; }, 2600);
+      }
 
       function fmtMoney(val, curr) {
         try {
@@ -715,12 +721,12 @@
         els.itemsEditor.innerHTML = items.map((it, idx) => `
           <div class="item-card">
             <div class="item-top">
-              <input class="item-desc" type="text" data-idx="${idx}" data-field="desc" value="${it.desc.replace(/"/g, "&quot;")}" placeholder="Description" />
+              <input class="item-desc" type="text" data-idx="${idx}" data-field="desc" value="${escHtml(it.desc)}" placeholder="Description" />
               <button type="button" class="icon-btn" data-remove="${idx}" aria-label="Remove item">×</button>
             </div>
             <div class="item-meta">
-              <input type="number" min="0" step="1" data-idx="${idx}" data-field="qty" value="${it.qty}" aria-label="Quantity" />
-              <input type="number" min="0" step="0.01" data-idx="${idx}" data-field="price" value="${it.price}" aria-label="Unit Price" />
+              <input type="number" min="0" step="1" data-idx="${idx}" data-field="qty" value="${Number(it.qty) || 0}" aria-label="Quantity" />
+              <input type="number" min="0" step="0.01" data-idx="${idx}" data-field="price" value="${Number(it.price) || 0}" aria-label="Unit Price" />
             </div>
           </div>
         `).join("");
@@ -752,9 +758,9 @@
           const price = Math.max(0, parseFloat(it.price) || 0);
           const lineTotal = qty * price;
           subtotal += lineTotal;
-          const desc = it.desc || "Item";
-          const priceFmt = fmtMoney(price, curr);
-          const totalFmt = fmtMoney(lineTotal, curr);
+          const desc = escHtml(it.desc || "Item");
+          const priceFmt = escHtml(fmtMoney(price, curr));
+          const totalFmt = escHtml(fmtMoney(lineTotal, curr));
 
           tableRows.push(`
             <tr>
@@ -802,7 +808,7 @@
         }
         els.savedList.innerHTML = list.map((inv, idx) => `
           <div class="saved-item">
-            <div><strong>${inv.invoiceNumber}</strong> • ${inv.buyerName} • ${fmtMoney(inv.grandTotal, inv.currency)}</div>
+            <div><strong>${escHtml(inv.invoiceNumber)}</strong> • ${escHtml(inv.buyerName)} • ${escHtml(fmtMoney(inv.grandTotal, inv.currency))}</div>
             <div style="display:flex;gap:6px;">
               <button type="button" class="btn" data-load="${idx}">Load</button>
               <button type="button" class="btn" data-del="${idx}">Delete</button>
@@ -814,7 +820,7 @@
       els.itemsEditor.addEventListener("input", (e) => {
         const idx = Number(e.target.dataset.idx);
         const field = e.target.dataset.field;
-        if (Number.isNaN(idx) || !field) return;
+        if (Number.isNaN(idx) || !field || !items[idx]) return;
         items[idx][field] = field === "desc" ? e.target.value : (parseFloat(e.target.value) || 0);
         renderPreview();
       });
@@ -861,6 +867,7 @@
         list.unshift(record);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 25)));
         renderSaved();
+        notify("Invoice saved locally.");
       });
 
       els.savedList.addEventListener("click", (e) => {
@@ -880,10 +887,12 @@
           items = Array.isArray(inv.items) && inv.items.length ? inv.items : [{ desc: "", qty: 1, price: 0 }];
           renderEditorItems();
           renderPreview();
+          notify("Invoice loaded.");
         } else if (e.target.dataset.del !== undefined) {
           list.splice(Number(e.target.dataset.del), 1);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
           renderSaved();
+          notify("Invoice removed.");
         }
       });
 
@@ -914,6 +923,7 @@
         a.download = `${els.invoiceNumber.value || "invoice"}.csv`;
         a.click();
         URL.revokeObjectURL(url);
+        notify("CSV exported.");
       });
 
       els.printPdfBtn.addEventListener("click", () => window.print());
