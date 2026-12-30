@@ -13,545 +13,351 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>EuroKitPro — EUR FX Margin &amp; Fee Converter</title>
-  <meta name="description" content="Client-side EUR currency converter with FX markup percentage, fixed fee calculator, and EuroKitPro reference." />
+  <meta name="description" content="Convert EUR using ECB reference exchange rates or enter your own rate. Calculate FX markup and transfer fees." />
   <link rel="canonical" href="https://eurokitpro.com/fx-converter/" />
   <meta name="theme-color" content="#0b1020" />
   <style>
     :root {
-      --bg: #0b1020;
-      --panel: #121930;
-      --panel-2: #182240;
-      --text: #eef2ff;
-      --muted: #9aa7c7;
-      --border: rgba(255, 255, 255, 0.12);
-      --accent: #4f7cff;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
+      --bg:#0b1020; --panel:#121930; --panel-2:#182240; --text:#eef2ff;
+      --muted:#9aa7c7; --border:rgba(255,255,255,.12); --accent:#4f7cff;
+      --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
     }
-
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: radial-gradient(circle at top, #152042 0%, var(--bg) 55%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      min-height: 100%;
-      overflow-x: hidden;
-    }
-
-    .page-container {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 20px 16px calc(env(safe-area-inset-bottom) + 140px);
-    }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-
-    .topbar h1 { margin: 0; font-size: 1.45rem; }
-    .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
-
-    .nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .nav-links a {
-      color: var(--text);
-      text-decoration: none;
-      font-size: 0.85rem;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 16px;
-      align-items: start;
-    }
-
-    @media (max-width: 880px) {
-      .layout { grid-template-columns: minmax(0, 1fr); }
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-      min-width: 0;
-    }
-
-    .card + .card { margin-top: 16px; }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    input, select {
-      width: 100%;
-      min-width: 0;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 0.96rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    @media (max-width: 540px) {
-      .grid-2 { grid-template-columns: minmax(0, 1fr); }
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    button.btn, a.btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    button.btn.primary, a.btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-    }
-
-    .badge.ok {
-      background: rgba(34, 197, 94, 0.14);
-      border-color: rgba(34, 197, 94, 0.45);
-      color: #86efac;
-    }
-
-    .badge.warn {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fcd34d;
-    }
-
-    .result-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-top: 10px;
-    }
-
-    .kv {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 6px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.9rem;
-    }
-
-    .kv:last-child { border-bottom: none; }
-    .kv span:first-child { color: var(--muted); }
-    .kv span:last-child { font-weight: 600; text-align: right; word-break: break-word; }
-
-    .note {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(79, 124, 255, 0.12);
-      border: 1px solid rgba(79, 124, 255, 0.35);
-      font-size: 0.85rem;
-      line-height: 1.45;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-size: 0.86rem;
-    }
-
-    .status-toast {
-      margin-top: 10px;
-      font-size: 0.84rem;
-      color: #86efac;
-      min-height: 20px;
-    }
-
-    footer.site-footer {
-      margin-top: 28px;
-      padding: 18px 4px 12px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.85rem;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    footer.site-footer a { color: var(--text); }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:radial-gradient(circle at top,#152042 0%,var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;min-height:100%;overflow-x:hidden}
+    .page-container{max-width:1020px;margin:0 auto;padding:20px 16px calc(env(safe-area-inset-bottom) + 140px)}
+    .topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .topbar h1{margin:0;font-size:1.45rem}.topbar p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
+    .nav-links{display:flex;flex-wrap:wrap;gap:8px}.nav-links a{color:var(--text);text-decoration:none;font-size:.85rem;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03)}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+    @media(max-width:880px){.layout{grid-template-columns:minmax(0,1fr)}}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 12px 30px rgba(0,0,0,.25);min-width:0}
+    .card + .card{margin-top:16px}
+    label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px}
+    input,select{width:100%;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-size:.96rem}
+    .grid-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+    @media(max-width:540px){.grid-2{grid-template-columns:minmax(0,1fr)}}
+    .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    button.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-weight:600;font-size:.88rem;cursor:pointer}
+    button.btn.primary,a.btn.primary{background:var(--accent);border-color:var(--accent)}
+    button:disabled{opacity:.6;cursor:wait}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:.82rem;font-weight:700;border:1px solid transparent}
+    .badge.ok{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45);color:#86efac}
+    .badge.warn{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45);color:#fcd34d}
+    .badge.bad{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.45);color:#fca5a5}
+    .result-box{background:var(--panel-2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:10px}
+    .kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:.9rem}
+    .kv:last-child{border-bottom:none}.kv span:first-child{color:var(--muted)}.kv span:last-child{font-weight:600;text-align:right;word-break:break-word}
+    .note{margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(79,124,255,.12);border:1px solid rgba(79,124,255,.35);font-size:.85rem;line-height:1.45}
+    .history-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .history-item{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--border);font-size:.86rem}
+    .status-toast{margin-top:10px;font-size:.84rem;color:#86efac;min-height:20px}
+    .rate-panel{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.025)}
+    .rate-meta{font-size:.82rem;color:var(--muted);line-height:1.5;margin-top:8px}
+    .mode-row{display:flex;flex-wrap:wrap;gap:14px;margin:8px 0 12px}
+    .mode-row label{display:flex;align-items:center;gap:7px;margin:0;color:var(--text);font-size:.88rem}
+    .mode-row input{width:auto}
+    footer.site-footer{margin-top:28px;padding:18px 4px 12px;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem;display:flex;flex-direction:column;gap:6px}
+    footer.site-footer a{color:var(--text)}
   </style>
 </head>
 <body>
-  <div class="page-container">
-    <header class="topbar">
-      <div>
-        <h1>EuroFX Converter</h1>
-        <p>EUR FX Rate, Markup &amp; Transfer Fee Calculator • Local storage</p>
-      </div>
-      <nav class="nav-links" aria-label="Navigation">
-        <a href="/">EuroVAT Pro</a>
-        <a href="/invoice-generator/">EuroInvoice Pro</a>
-        <a href="/checker/">EuroVAT Checker</a>
-        <a href="/iban-checker/">EuroIBAN Checker</a>
-        <a href="/oss-monitor/">EuroOSS Monitor</a>
-      </nav>
-    </header>
-
-    <div class="layout">
-      <section class="card" aria-label="FX inputs">
-        <div class="grid-2">
-          <div>
-            <label for="amountEur">Amount (EUR)</label>
-            <input id="amountEur" type="number" min="0" step="10" value="1500" />
-          </div>
-          <div>
-            <label for="targetCcy">Target Currency</label>
-            <select id="targetCcy">
-              <option value="USD" selected>USD — US Dollar</option>
-              <option value="GBP">GBP — British Pound</option>
-              <option value="CHF">CHF — Swiss Franc</option>
-              <option value="SEK">SEK — Swedish Krona</option>
-              <option value="PLN">PLN — Polish Zloty</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="midRate">Mid-Market Rate (1 EUR = ?)</label>
-            <input id="midRate" type="number" min="0.0001" step="0.0001" value="1.0850" />
-          </div>
-          <div>
-            <label for="markupPct">Provider FX Markup (%)</label>
-            <input id="markupPct" type="number" min="0" max="20" step="0.1" value="1.5" />
-          </div>
-        </div>
-
-        <div style="margin-bottom:12px;">
-          <label for="fixedFee">Fixed Transfer Fee (in Target Currency)</label>
-          <input id="fixedFee" type="number" min="0" step="0.5" value="5" />
-        </div>
-
-        <div class="actions">
-          <button type="button" class="btn primary" id="calcBtn">Calculate Net</button>
-          <button type="button" class="btn" id="saveBtn">Save to History</button>
-          <button type="button" class="btn" id="copyBtn">Copy Summary</button>
-          <button type="button" class="btn" id="csvBtn">Export CSV</button>
-        </div>
-
-        <div class="actions">
-          <a class="btn primary" href="/invoice-generator/">Create Invoice</a>
-          <a class="btn" href="/iban-checker/">Validate IBAN</a>
-        </div>
-
-        <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
-      </section>
-
-      <section class="card" aria-label="FX results">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <strong>Conversion Breakdown</strong>
-          <span class="badge ok" id="statusBadge">Ready</span>
-        </div>
-
-        <div class="result-box">
-          <div class="kv"><span>Mid-Market Gross</span><span id="rGross">—</span></div>
-          <div class="kv"><span>Effective Rate</span><span id="rEffRate">—</span></div>
-          <div class="kv"><span>Markup Cost</span><span id="rMarkup">—</span></div>
-          <div class="kv"><span>Fixed Fee</span><span id="rFee">—</span></div>
-          <div class="kv"><span>Estimated Net Payout</span><span id="rNet">—</span></div>
-        </div>
-
-        <div class="note" id="rNote"></div>
-      </section>
+<div class="page-container">
+  <header class="topbar">
+    <div>
+      <h1>EuroFX Converter</h1>
+      <p>EUR FX Reference Rate, Markup &amp; Transfer Fee Calculator</p>
     </div>
+    <nav class="nav-links" aria-label="Navigation">
+      <a href="/">EuroVAT Pro</a><a href="/invoice-generator/">EuroInvoice Pro</a>
+      <a href="/checker/">EuroVAT Checker</a><a href="/iban-checker/">EuroIBAN Checker</a>
+      <a href="/oss-monitor/">EuroOSS Monitor</a>
+    </nav>
+  </header>
 
-    <section class="card" aria-label="Recent FX calculations">
-      <strong>Recent FX Calculations (Local Browser)</strong>
-      <div class="history-list" id="historyList"></div>
+  <div class="layout">
+    <section class="card" aria-label="FX inputs">
+      <div class="grid-2">
+        <div><label for="amountEur">Amount (EUR)</label><input id="amountEur" type="number" min="0" step="10" value="1500"></div>
+        <div><label for="targetCcy">Target Currency</label><select id="targetCcy"><option value="USD" selected>USD — US Dollar</option></select></div>
+      </div>
+
+      <div class="rate-panel">
+        <strong>Exchange Rate Source</strong>
+        <div class="mode-row">
+          <label><input type="radio" name="rateMode" value="auto" checked> Automatic reference rate</label>
+          <label><input type="radio" name="rateMode" value="manual"> Enter rate manually</label>
+        </div>
+        <div class="grid-2">
+          <div><label for="midRate">Mid-Market Rate (1 EUR = ?)</label><input id="midRate" type="number" min="0.0000001" step="0.0001" value="1.0850"></div>
+          <div style="display:flex;align-items:end"><button type="button" class="btn" id="refreshBtn" style="width:100%">↻ Refresh Rates</button></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="badge warn" id="rateBadge">Loading rates…</span>
+          <span class="rate-meta" id="fx-status" aria-live="polite">Connecting to exchange-rate provider…</span>
+        </div>
+        <div class="rate-meta">Reference rates are informational and are not guaranteed bank, card, cash-exchange or real-time trading rates. Provider rates and availability may vary.</div>
+      </div>
+
+      <div class="grid-2">
+        <div><label for="markupPct">Provider FX Markup (%)</label><input id="markupPct" type="number" min="0" max="20" step="0.1" value="1.5"></div>
+        <div><label for="fixedFee">Fixed Transfer Fee (in Target Currency)</label><input id="fixedFee" type="number" min="0" step="0.5" value="5"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn primary" id="calcBtn">Calculate Net</button>
+        <button type="button" class="btn" id="saveBtn">Save to History</button>
+        <button type="button" class="btn" id="copyBtn">Copy Summary</button>
+        <button type="button" class="btn" id="csvBtn">Export CSV</button>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="/invoice-generator/">Create Invoice</a>
+        <a class="btn" href="/iban-checker/">Validate IBAN</a>
+      </div>
+      <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
     </section>
 
-    <footer class="site-footer">
-      <div>
-        <strong>EuroFX Converter</strong> • <a href="/">EuroVAT Pro</a> • <a href="/invoice-generator/">EuroInvoice Pro</a> • <a href="/checker/">EuroVAT Checker</a> • <a href="/iban-checker/">EuroIBAN Checker</a> • <a href="/oss-monitor/">EuroOSS Monitor</a> • <a href="/terms.html">Terms</a>
+    <section class="card" aria-label="FX results">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <strong>Conversion Breakdown</strong><span class="badge ok" id="statusBadge">Ready</span>
       </div>
-      <div>
-        Enter your live mid-market rate from your bank or charting feed — no external API keys required.
+      <div class="result-box">
+        <div class="kv"><span>Mid-Market Gross</span><span id="rGross">—</span></div>
+        <div class="kv"><span>Effective Rate</span><span id="rEffRate">—</span></div>
+        <div class="kv"><span>Markup Cost</span><span id="rMarkup">—</span></div>
+        <div class="kv"><span>Fixed Fee</span><span id="rFee">—</span></div>
+        <div class="kv"><span>Estimated Net Payout</span><span id="rNet">—</span></div>
       </div>
-    </footer>
+      <div class="note" id="rNote"></div>
+    </section>
   </div>
 
-  <script>
-    (function () {
-      const STORAGE_KEY = "eurokit_fx_history_v1";
-      const DEFAULT_RATES = { USD: 1.085, GBP: 0.855, CHF: 0.945, SEK: 11.35, PLN: 4.28 };
+  <section class="card" aria-label="Recent FX calculations">
+    <strong>Recent FX Calculations (Local Browser)</strong><div class="history-list" id="historyList"></div>
+  </section>
 
-      const els = {
-        amountEur: document.getElementById("amountEur"),
-        targetCcy: document.getElementById("targetCcy"),
-        midRate: document.getElementById("midRate"),
-        markupPct: document.getElementById("markupPct"),
-        fixedFee: document.getElementById("fixedFee"),
-        calcBtn: document.getElementById("calcBtn"),
-        saveBtn: document.getElementById("saveBtn"),
-        copyBtn: document.getElementById("copyBtn"),
-        csvBtn: document.getElementById("csvBtn"),
-        statusToast: document.getElementById("statusToast"),
-        statusBadge: document.getElementById("statusBadge"),
-        rGross: document.getElementById("rGross"),
-        rEffRate: document.getElementById("rEffRate"),
-        rMarkup: document.getElementById("rMarkup"),
-        rFee: document.getElementById("rFee"),
-        rNet: document.getElementById("rNet"),
-        rNote: document.getElementById("rNote"),
-        historyList: document.getElementById("historyList")
-      };
-
-      function fmt(n, ccy) {
-        try { return new Intl.NumberFormat("en-US", { style: "currency", currency: ccy }).format(n); }
-        catch { return `${Number(n).toFixed(2)} ${ccy}`; }
-      }
-
-      function setStatus(msg) {
-        els.statusToast.textContent = msg;
-        clearTimeout(setStatus._t);
-        setStatus._t = setTimeout(() => { els.statusToast.textContent = ""; }, 2600);
-      }
-
-      function evaluate() {
-        const eur = Math.max(0, Number(els.amountEur.value) || 0);
-        const ccy = els.targetCcy.value;
-        const rate = Math.max(0.0001, Number(els.midRate.value) || 1);
-        const markup = Math.max(0, Number(els.markupPct.value) || 0);
-        const fee = Math.max(0, Number(els.fixedFee.value) || 0);
-
-        const gross = eur * rate;
-        const effRate = rate * (1 - markup / 100);
-        const afterMarkup = eur * effRate;
-        const markupCost = gross - afterMarkup;
-        const net = afterMarkup - fee;
-        const totalDragPct = gross > 0 ? ((markupCost + fee) / gross) * 100 : 0;
-
-        els.rGross.textContent = fmt(gross, ccy);
-        els.rEffRate.textContent = `1 EUR = ${effRate.toFixed(4)} ${ccy}`;
-        els.rMarkup.textContent = `-${fmt(markupCost, ccy)}`;
-        els.rFee.textContent = `-${fmt(fee, ccy)}`;
-        els.rNet.textContent = fmt(net, ccy);
-
-        els.statusBadge.className = totalDragPct > 3.5 ? "badge warn" : "badge ok";
-        els.statusBadge.textContent = totalDragPct > 3.5 ? `Cost ${totalDragPct.toFixed(1)}%` : `Cost ${totalDragPct.toFixed(1)}%`;
-        els.rNote.textContent = `Combined markup and fixed fee equal ${totalDragPct.toFixed(2)}% of the mid-market conversion.`;
-
-        return { eur, ccy, rate, markup, fee, gross, net, totalDragPct: Number(totalDragPct.toFixed(2)) };
-      }
-
-      function getHistory() {
-        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
-        catch { return []; }
-      }
-
-      function renderHistory() {
-        const list = getHistory();
-        if (!list.length) {
-          els.historyList.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">No saved FX calculations yet.</div>`;
-          return;
-        }
-        els.historyList.innerHTML = list.map((item, i) => `
-          <div class="history-item">
-            <div><strong>${item.eur} EUR → ${item.ccy}</strong> • Net: ${fmt(item.net, item.ccy)} • Cost: ${item.totalDragPct}%</div>
-            <button type="button" class="btn" data-del="${i}">Remove</button>
-          </div>
-        `).join("");
-      }
-
-      els.targetCcy.addEventListener("change", () => {
-        const ccy = els.targetCcy.value;
-        if (DEFAULT_RATES[ccy]) els.midRate.value = DEFAULT_RATES[ccy];
-        evaluate();
-      });
-
-      [els.amountEur, els.midRate, els.markupPct, els.fixedFee].forEach((el) => {
-        el.addEventListener("input", evaluate);
-        el.addEventListener("change", evaluate);
-      });
-
-      els.calcBtn.addEventListener("click", () => { evaluate(); setStatus("FX breakdown updated."); });
-
-      els.saveBtn.addEventListener("click", () => {
-        const res = evaluate();
-        const list = getHistory();
-        list.unshift(res);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 20)));
-        renderHistory();
-        setStatus("Saved to history.");
-      });
-
-      els.historyList.addEventListener("click", (e) => {
-        const idx = e.target.dataset.del;
-        if (idx === undefined) return;
-        const list = getHistory();
-        list.splice(Number(idx), 1);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-        renderHistory();
-      });
-
-      els.copyBtn.addEventListener("click", async () => {
-        const res = evaluate();
-        const text = `FX: ${res.eur} EUR -> ${fmt(res.net, res.ccy)} net (rate ${res.rate}, cost ${res.totalDragPct}%)`;
-        try {
-          await navigator.clipboard.writeText(text);
-          setStatus("Summary copied.");
-        } catch {
-          setStatus("Clipboard unavailable.");
-        }
-      });
-
-      els.csvBtn.addEventListener("click", () => {
-        const res = evaluate();
-        const rows = [
-          ["eur", "target_ccy", "mid_rate", "markup_pct", "fixed_fee", "gross", "net", "cost_pct"],
-          [res.eur, res.ccy, res.rate, res.markup, res.fee, res.gross.toFixed(2), res.net.toFixed(2), res.totalDragPct]
-        ];
-        const csv = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "fx-conversion.csv";
-        a.click();
-        URL.revokeObjectURL(url);
-        setStatus("CSV exported.");
-      });
-
-      evaluate();
-      renderHistory();
-    })();
-  </script>
-  <div id="fx-status" style="font-size:0.9rem;opacity:0.85;margin-top:8px;text-align:center;">
-  ECB reference rates loading...
+  <footer class="site-footer">
+    <div><strong>EuroFX Converter</strong> • <a href="/">EuroVAT Pro</a> • <a href="/invoice-generator/">EuroInvoice Pro</a> • <a href="/checker/">EuroVAT Checker</a> • <a href="/iban-checker/">EuroIBAN Checker</a> • <a href="/oss-monitor/">EuroOSS Monitor</a> • <a href="/terms.html">Terms</a></div>
+    <div>Exchange-rate data provided by Frankfurter (ECB reference data). Rates are reference rates, not executable quotes.</div>
+  </footer>
 </div>
+
 <script>
-const FALLBACK_EUR_RATES = {
-  USD: 1.08,
-  GBP: 0.85,
-  CHF: 0.94,
-  JPY: 162.0,
-  PKR: 300.0
-};
+(function () {
+  "use strict";
+  const STORAGE_KEY = "eurokit_fx_history_v1";
+  const CACHE_KEY = "eurokit_fx_rates_v1";
+  const API_URL = "https://api.frankfurter.app/latest?from=EUR";
+  const AUTO_REFRESH_MS = 30 * 60 * 1000;
+  let rates = {};
+  let rateDate = "";
+  let lastFetchAt = null;
 
-async function fetchLiveFx(amount, from, to) {
-  const statusEl = document.getElementById('fx-status');
-  const numAmount = Number(amount);
+  const els = {
+    amountEur: document.getElementById("amountEur"),
+    targetCcy: document.getElementById("targetCcy"),
+    midRate: document.getElementById("midRate"),
+    markupPct: document.getElementById("markupPct"),
+    fixedFee: document.getElementById("fixedFee"),
+    calcBtn: document.getElementById("calcBtn"),
+    saveBtn: document.getElementById("saveBtn"),
+    copyBtn: document.getElementById("copyBtn"),
+    csvBtn: document.getElementById("csvBtn"),
+    refreshBtn: document.getElementById("refreshBtn"),
+    statusToast: document.getElementById("statusToast"),
+    statusBadge: document.getElementById("statusBadge"),
+    rateBadge: document.getElementById("rateBadge"),
+    fxStatus: document.getElementById("fx-status"),
+    rGross: document.getElementById("rGross"),
+    rEffRate: document.getElementById("rEffRate"),
+    rMarkup: document.getElementById("rMarkup"),
+    rFee: document.getElementById("rFee"),
+    rNet: document.getElementById("rNet"),
+    rNote: document.getElementById("rNote"),
+    historyList: document.getElementById("historyList")
+  };
 
-  if (!Number.isFinite(numAmount) || numAmount <= 0) {
-    return { converted: 0, rate: 1, source: 'input' };
+  function fmt(n, ccy) {
+    try { return new Intl.NumberFormat("en-US", {style:"currency", currency:ccy}).format(n); }
+    catch (_) { return Number(n).toFixed(2) + " " + ccy; }
   }
-
-  if (from === to) {
-    if (statusEl) statusEl.textContent = 'Same currency selected (1:1).';
-    return { converted: numAmount, rate: 1, source: 'identity' };
+  function setStatus(msg) {
+    els.statusToast.textContent = msg;
+    clearTimeout(setStatus.timer);
+    setStatus.timer = setTimeout(() => { els.statusToast.textContent = ""; }, 3000);
   }
-
-  if (statusEl) statusEl.textContent = 'Fetching live ECB rates...';
-
-  try {
-    const url = `https://api.frankfurter.app/latest?amount=${encodeURIComponent(numAmount)}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-
-    const data = await res.json();
-    const converted = data.rates?.[to];
-    if (typeof converted !== 'number') throw new Error('Missing rate');
-
-    const rate = converted / numAmount;
-    if (statusEl) {
-      statusEl.textContent = `Live ECB rate: 1 ${from} = ${rate.toFixed(4)} ${to} (Updated: ${data.date})`;
-    }
-    return { converted, rate, date: data.date, source: 'frankfurter' };
-  } catch (err) {
-    const fromInEur = from === 'EUR' ? 1 : (FALLBACK_EUR_RATES[from] ? 1 / FALLBACK_EUR_RATES[from] : null);
-    const toInEur = to === 'EUR' ? 1 : (FALLBACK_EUR_RATES[to] ?? null);
-
-    if (fromInEur && toInEur) {
-      const rate = fromInEur * toInEur;
-      const converted = numAmount * rate;
-      if (statusEl) {
-        statusEl.textContent = `Offline fallback estimate: 1 ${from} ≈ ${rate.toFixed(4)} ${to}`;
+  function selectedMode() {
+    return document.querySelector('input[name="rateMode"]:checked').value;
+  }
+  function setRateStatus(kind, badge, message) {
+    els.rateBadge.className = "badge " + kind;
+    els.rateBadge.textContent = badge;
+    els.fxStatus.textContent = message;
+  }
+  function populateCurrencies(rateMap) {
+    const current = els.targetCcy.value || "USD";
+    const names = (typeof Intl.DisplayNames === "function")
+      ? new Intl.DisplayNames(["en"], {type:"currency"}) : null;
+    const codes = ["EUR", ...Object.keys(rateMap)].filter((v,i,a) => a.indexOf(v) === i).sort();
+    els.targetCcy.innerHTML = "";
+    codes.forEach(code => {
+      let name = code;
+      try { if (names) name = names.of(code) || code; } catch (_) {}
+      const option = document.createElement("option");
+      option.value = code;
+      option.textContent = code + " — " + name;
+      els.targetCcy.appendChild(option);
+    });
+    els.targetCcy.value = codes.includes(current) ? current : (codes.includes("USD") ? "USD" : "EUR");
+  }
+  function useSelectedRate() {
+    if (selectedMode() !== "auto") return;
+    const ccy = els.targetCcy.value;
+    if (ccy === "EUR") els.midRate.value = "1";
+    else if (rates[ccy]) els.midRate.value = Number(rates[ccy]).toFixed(6).replace(/0+$/,"").replace(/\.$/,"");
+    evaluate();
+  }
+  async function fetchRates() {
+    els.refreshBtn.disabled = true;
+    setRateStatus("warn", "Updating…", "Fetching latest available ECB reference rates…");
+    try {
+      const response = await fetch(API_URL, {cache:"no-store"});
+      if (!response.ok) throw new Error("Rate service returned HTTP " + response.status);
+      const data = await response.json();
+      if (!data || !data.rates || typeof data.rates.USD !== "number" || !data.date) {
+        throw new Error("The rate response was incomplete.");
       }
-      return { converted, rate, source: 'fallback' };
+      rates = data.rates;
+      rates.EUR = 1;
+      rateDate = data.date;
+      lastFetchAt = new Date();
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({rates, date:rateDate, fetchedAt:lastFetchAt.toISOString()})); } catch (_) {}
+      populateCurrencies(rates);
+      useSelectedRate();
+      setRateStatus("ok", "Reference rates loaded", "Rate date: " + rateDate + " • Checked: " + lastFetchAt.toLocaleString());
+      evaluate();
+    } catch (error) {
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (_) {}
+      if (cached && cached.rates && cached.date) {
+        rates = cached.rates;
+        rateDate = cached.date;
+        populateCurrencies(rates);
+        useSelectedRate();
+        setRateStatus("warn", "Cached rates", "Could not refresh. Showing saved reference rates dated " + rateDate + ".");
+      } else {
+        setRateStatus("bad", "Rates unavailable", "Could not load rates. Check your internet connection or enter a rate manually.");
+      }
+    } finally {
+      els.refreshBtn.disabled = false;
     }
-
-    if (statusEl) statusEl.textContent = 'Live rate unavailable right now.';
-    return null;
   }
-}
+
+  function evaluate() {
+    const eur = Number(els.amountEur.value);
+    const ccy = els.targetCcy.value;
+    const rate = Number(els.midRate.value);
+    const markup = Number(els.markupPct.value);
+    const fee = Number(els.fixedFee.value);
+    if (!Number.isFinite(eur) || eur < 0 || !Number.isFinite(rate) || rate <= 0 ||
+        !Number.isFinite(markup) || markup < 0 || markup > 20 ||
+        !Number.isFinite(fee) || fee < 0) {
+      els.statusBadge.className = "badge bad";
+      els.statusBadge.textContent = "Check inputs";
+      return null;
+    }
+    const gross = eur * rate;
+    const effRate = rate * (1 - markup / 100);
+    const afterMarkup = eur * effRate;
+    const markupCost = gross - afterMarkup;
+    const net = afterMarkup - fee;
+    const totalDragPct = gross > 0 ? ((markupCost + fee) / gross) * 100 : 0;
+
+    els.rGross.textContent = fmt(gross, ccy);
+    els.rEffRate.textContent = "1 EUR = " + effRate.toFixed(6) + " " + ccy;
+    els.rMarkup.textContent = "-" + fmt(markupCost, ccy);
+    els.rFee.textContent = "-" + fmt(fee, ccy);
+    els.rNet.textContent = fmt(net, ccy);
+    els.statusBadge.className = totalDragPct > 3.5 ? "badge warn" : "badge ok";
+    els.statusBadge.textContent = "Cost " + totalDragPct.toFixed(2) + "%";
+    els.rNote.textContent = "Combined markup and fixed fee equal " + totalDragPct.toFixed(2) +
+      "% of the mid-market conversion. " + (selectedMode() === "auto" ? "Automatic reference rate." : "Manually entered rate.");
+    return {eur, ccy, rate, markup, fee, gross, net, totalDragPct:Number(totalDragPct.toFixed(2)), rateDate:rateDate || "Manual"};
+  }
+
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (_) { return []; }
+  }
+  function renderHistory() {
+    const list = getHistory();
+    if (!list.length) {
+      els.historyList.innerHTML = '<div style="color:var(--muted);font-size:.85rem">No saved FX calculations yet.</div>';
+      return;
+    }
+    els.historyList.innerHTML = list.map((item, i) => `
+      <div class="history-item">
+        <div><strong>${Number(item.eur)} EUR → ${String(item.ccy)}</strong> • Net: ${fmt(Number(item.net), item.ccy)} • Cost: ${Number(item.totalDragPct)}%</div>
+        <button type="button" class="btn" data-del="${i}">Remove</button>
+      </div>`).join("");
+  }
+
+  els.targetCcy.addEventListener("change", () => { useSelectedRate(); evaluate(); });
+  document.querySelectorAll('input[name="rateMode"]').forEach(radio => radio.addEventListener("change", () => {
+    els.midRate.readOnly = selectedMode() === "auto";
+    if (selectedMode() === "auto") useSelectedRate();
+    else setStatus("Manual rate mode enabled.");
+  }));
+  els.midRate.readOnly = true;
+  [els.amountEur, els.midRate, els.markupPct, els.fixedFee].forEach(el => {
+    el.addEventListener("input", evaluate);
+    el.addEventListener("change", evaluate);
+  });
+  els.calcBtn.addEventListener("click", () => { const result = evaluate(); if (result) setStatus("FX breakdown updated."); });
+  els.refreshBtn.addEventListener("click", fetchRates);
+
+  els.saveBtn.addEventListener("click", () => {
+    const result = evaluate();
+    if (!result) return;
+    const list = getHistory();
+    list.unshift(result);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0,20))); renderHistory(); setStatus("Saved to history."); }
+    catch (_) { setStatus("Could not save history in this browser."); }
+  });
+  els.historyList.addEventListener("click", e => {
+    const idx = e.target.dataset.del;
+    if (idx === undefined) return;
+    const list = getHistory();
+    list.splice(Number(idx), 1);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    renderHistory();
+  });
+  els.copyBtn.addEventListener("click", async () => {
+    const res = evaluate();
+    if (!res) return;
+    const summary = `FX: ${res.eur} EUR -> ${fmt(res.net,res.ccy)} net (rate ${res.rate}, cost ${res.totalDragPct}%, rate date ${res.rateDate})`;
+    try { await navigator.clipboard.writeText(summary); setStatus("Summary copied."); }
+    catch (_) { setStatus("Clipboard unavailable in this browser."); }
+  });
+  els.csvBtn.addEventListener("click", () => {
+    const res = evaluate();
+    if (!res) return;
+    const rows = [
+      ["eur","target_ccy","mid_rate","markup_pct","fixed_fee","gross","net","cost_pct","rate_date"],
+      [res.eur,res.ccy,res.rate,res.markup,res.fee,res.gross.toFixed(2),res.net.toFixed(2),res.totalDragPct,res.rateDate]
+    ];
+    const csv = rows.map(row => row.map(v => '"' + String(v ?? "").replace(/"/g,'""') + '"').join(",")).join("\n");
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "fx-conversion.csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus("CSV exported.");
+  });
+
+  renderHistory();
+  evaluate();
+  fetchRates();
+  setInterval(fetchRates, AUTO_REFRESH_MS);
+})();
 </script>
 </body>
 </html>
