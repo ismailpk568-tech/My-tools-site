@@ -1,1 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N7LXM2C4"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
 
+  <!-- Google AdSense (replace ca-pub-XXXXXXXXXXXXXXXX with your Publisher ID when ready) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Image to PDF — EuroKitPro</title>
+  <meta name="description" content="Convert JPG, PNG, and WebP images into a clean, compressed PDF in your browser. Drag to reorder, rotate, add page numbers, grayscale scan filter, and download privately." />
+  <link rel="canonical" href="https://eurokitpro.com/image-to-pdf/" />
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121930;
+      --panel-2: #182240;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --accent: #4f7cff;
+      --accent-hover: #648dff;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #182652 0%, var(--bg) 58%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 18px 16px calc(var(--safe-bottom) + 96px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(14, 21, 42, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar h1 { margin: 0; font-size: 1.42rem; letter-spacing: -0.02em; }
+    .topbar p { margin: 3px 0 0; color: var(--muted); font-size: 0.85rem; }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(79, 124, 255, 0.16);
+      color: #c7d9ff;
+      border: 1px solid rgba(79, 124, 255, 0.36);
+    }
+
+    .nav-links { display: flex; flex-wrap: wrap; gap: 7px; }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.83rem;
+      font-weight: 500;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .nav-links a:hover { border-color: var(--accent); background: rgba(79, 124, 255, 0.14); }
+    .nav-links a.active { border-color: rgba(79, 124, 255, 0.75); background: rgba(79, 124, 255, 0.22); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      min-width: 0;
+    }
+
+    .dropzone {
+      border: 2px dashed rgba(79, 124, 255, 0.55);
+      border-radius: 16px;
+      padding: 34px 18px;
+      text-align: center;
+      background: rgba(24, 34, 64, 0.55);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .dropzone:hover { border-color: var(--accent-hover); background: rgba(79, 124, 255, 0.08); }
+    .dropzone.dragover {
+      border-color: var(--accent-2);
+      background: rgba(34, 197, 94, 0.12);
+      transform: scale(1.005);
+    }
+
+    .dropzone strong { display: block; font-size: 1.06rem; margin-bottom: 6px; }
+    .dropzone span { color: var(--muted); font-size: 0.86rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label { display: block; font-size: 0.79rem; color: var(--muted); margin-bottom: 5px; }
+
+    input[type="text"], select {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 10px;
+    }
+
+    .queue-hint { font-size: 0.78rem; color: var(--muted); font-weight: 400; margin-left: 6px; }
+
+    .queue-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .thumb-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: grab;
+      transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .thumb-card:active { cursor: grabbing; }
+    .thumb-card.dragging { opacity: 0.45; transform: scale(0.97); }
+    .thumb-card.drag-target { border-color: var(--accent-2); box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35); }
+
+    .thumb-wrap {
+      width: 100%;
+      height: 140px;
+      background: #0b1020;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .thumb-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      pointer-events: none;
+    }
+
+    .thumb-img.bw { filter: grayscale(100%) contrast(115%); }
+
+    .page-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(11, 16, 32, 0.88);
+      color: #c7d9ff;
+      border: 1px solid var(--border-strong);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .thumb-body {
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .thumb-name {
+      font-size: 0.8rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+    }
+
+    .thumb-meta { font-size: 0.74rem; color: var(--muted); }
+
+    .thumb-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .mini-btn {
+      padding: 6px 4px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .mini-btn.del:hover { border-color: rgba(239, 68, 68, 0.7); color: #fca5a5; }
+    .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 14px;
+      background: rgba(11, 16, 32, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .progress-wrap.show { display: block; }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s ease;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+    button.btn {
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button.btn:hover:not(:disabled) { border-color: var(--accent); }
+    button.btn.primary { background: var(--accent); border-color: var(--accent); }
+    button.btn.primary:hover:not(:disabled) { background: var(--accent-hover); }
+    button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .status-toast { margin-top: 10px; font-size: 0.85rem; color: #86efac; min-height: 20px; }
+
+    .summary-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.9rem;
+      margin-top: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(24, 34, 64, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-row:last-child { border-bottom: 0; }
+
+    footer.site-footer {
+      margin-top: 28px;
+      padding: 18px 4px 12px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+    footer.site-footer a { color: var(--text); text-decoration: none; }
+    footer.site-footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <header class="topbar">
+      <div>
+        <div class="brand-row">
+          <h1>EuroKitPro</h1>
+          <span class="badge-pill">Image to PDF</span>
+        </div>
+        <p>Drag-reorder, rotate, scan filter &amp; compress into PDF • 100% browser privacy</p>
+      </div>
+      <nav class="nav-links" aria-label="All tools">
+        <a href="/">Invoice</a>
+        <a href="/vat-rates/">VAT Rates</a>
+        <a href="/fx-converter/">FX Converter</a>
+        <a href="/iban-checker/">IBAN Checker</a>
+        <a href="/vat-checker/">VAT Checker</a>
+        <a href="/oss-monitor/">OSS Monitor</a>
+        <a href="/late-fee/">Late Fee</a>
+        <a href="/image-to-pdf/" class="active">Image to PDF</a>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <section class="card" aria-label="Upload and reorder images">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Drop images here or click to select">
+          <strong>Drop images here or click to select</strong>
+          <span>Supports JPG, PNG, and WebP • Drag cards to reorder pages</span>
+          <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+        </div>
+
+        <div class="queue-header">
+          <div>
+            <strong id="queueCount">Pages (0)</strong>
+            <span class="queue-hint">Drag to reorder</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="mini-btn" id="rotateAllBtn" style="padding:6px 10px;">Rotate All ↻</button>
+            <button type="button" class="mini-btn del" id="clearAllBtn" style="padding:6px 12px;">Clear All</button>
+          </div>
+        </div>
+
+        <div class="queue-list" id="queueList"></div>
+
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="convertBtn" disabled>Create &amp; Download PDF</button>
+          <button type="button" class="btn" id="addMoreBtn">Add More Images</button>
+        </div>
+        <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+      </section>
+
+      <aside class="card" aria-label="PDF settings">
+        <h2 style="margin:0 0 14px;font-size:1.05rem;">PDF Options</h2>
+
+        <div class="grid-2">
+          <div>
+            <label for="pageSize">Page Size</label>
+            <select id="pageSize">
+              <option value="A4" selected>A4 (210 × 297 mm)</option>
+              <option value="LETTER">Letter (8.5 × 11 in)</option>
+              <option value="FIT">Fit to Image</option>
+            </select>
+          </div>
+          <div>
+            <label for="orientation">Orientation</label>
+            <select id="orientation">
+              <option value="portrait" selected>Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="marginPt">Margin</label>
+            <select id="marginPt">
+              <option value="0">None (0 pt)</option>
+              <option value="18">Small (18 pt)</option>
+              <option value="36" selected>Standard (36 pt)</option>
+            </select>
+          </div>
+          <div>
+            <label for="qualityMode">Quality / Size</label>
+            <select id="qualityMode">
+              <option value="0.95">High (Sharp)</option>
+              <option value="0.82" selected>Balanced</option>
+              <option value="0.62">Compact (Smallest PDF)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="fitMode">Image Fit</label>
+            <select id="fitMode">
+              <option value="contain" selected>Contain (No crop)</option>
+              <option value="cover">Cover (Fill page)</option>
+            </select>
+          </div>
+          <div>
+            <label for="colorMode">Color Filter</label>
+            <select id="colorMode">
+              <option value="original" selected>Original Color</option>
+              <option value="bw">B&amp;W (Scan look)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="check-row" for="pageNumbers">
+          <input type="checkbox" id="pageNumbers" checked />
+          <span>Add page numbers (e.g. Page 1 of 3)</span>
+        </label>
+
+        <div style="margin-bottom:12px;">
+          <label for="fileName">Output Filename &amp; Title</label>
+          <input id="fileName" type="text" value="eurokitpro-images" />
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row"><span>Total Pages</span><strong id="sumPages">0</strong></div>
+          <div class="summary-row"><span>Total Input Size</span><strong id="sumSize">0 KB</strong></div>
+          <div class="summary-row"><span>Processing</span><strong>100% Local</strong></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-tools">
+        <strong>EuroKitPro</strong>
+        <a href="/">Invoice</a>
+        <a href="/vat-rates/">VAT Rates</a>
+        <a href="/fx-converter/">FX Converter</a>
+        <a href="/iban-checker/">IBAN Checker</a>
+        <a href="/vat-checker/">VAT Checker</a>
+        <a href="/oss-monitor/">OSS Monitor</a>
+        <a href="/late-fee/">Late Fee</a>
+        <a href="/image-to-pdf/">Image to PDF</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/ads.txt">ads.txt</a>
+      </div>
+      <div>
+        Files are processed inside your browser and never uploaded to EuroKitPro servers.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const dropzone = document.getElementById("dropzone");
+      const fileInput = document.getElementById("fileInput");
+      const addMoreBtn = document.getElementById("addMoreBtn");
+      const rotateAllBtn = document.getElementById("rotateAllBtn");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      const convertBtn = document.getElementById("convertBtn");
+      const queueList = document.getElementById("queueList");
+      const queueCount = document.getElementById("queueCount");
+      const statusToast = document.getElementById("statusToast");
+      const progressWrap = document.getElementById("progressWrap");
+      const progressBar = document.getElementById("progressBar");
+      const pageSizeEl = document.getElementById("pageSize");
+      const orientationEl = document.getElementById("orientation");
+      const marginPtEl = document.getElementById("marginPt");
+      const qualityModeEl = document.getElementById("qualityMode");
+      const fitModeEl = document.getElementById("fitMode");
+      const colorModeEl = document.getElementById("colorMode");
+      const pageNumbersEl = document.getElementById("pageNumbers");
+      const fileNameEl = document.getElementById("fileName");
+      const sumPages = document.getElementById("sumPages");
+      const sumSize = document.getElementById("sumSize");
+
+      let queue = [];
+      let dragIndex = null;
+
+      function notify(msg, isError) {
+        statusToast.style.color = isError ? "#fca5a5" : "#86efac";
+        statusToast.textContent = msg;
+      }
+
+      function escHtml(s) {
+        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes) return "0 KB";
+        const kb = bytes / 1024;
+        return kb > 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${Math.round(kb)} KB`;
+      }
+
+      function addFiles(files) {
+        const accepted = Array.from(files || []).filter((f) => /^image\/(jpeg|jpg|png|webp)$/i.test(f.type));
+        if (!accepted.length) {
+          notify("Please choose JPG, PNG, or WebP images.", true);
+          return;
+        }
+        accepted.forEach((file) => {
+          queue.push({ file, url: URL.createObjectURL(file), rotation: 0 });
+        });
+        renderQueue();
+        notify(`Added ${accepted.length} image(s).`);
+      }
+
+      function renderQueue() {
+        const totalBytes = queue.reduce((acc, item) => acc + (item.file.size || 0), 0);
+        const isBw = colorModeEl.value === "bw";
+        queueCount.textContent = `Pages (${queue.length})`;
+        sumPages.textContent = String(queue.length);
+        sumSize.textContent = formatBytes(totalBytes);
+        convertBtn.disabled = queue.length === 0;
+
+        if (!queue.length) {
+          queueList.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">No images added yet.</div>`;
+          return;
+        }
+
+        queueList.innerHTML = queue.map((item, idx) => `
+          <div class="thumb-card" draggable="true" data-index="${idx}">
+            <div class="thumb-wrap">
+              <span class="page-badge">#${idx + 1}</span>
+              <img class="thumb-img ${isBw ? "bw" : ""}" src="${item.url}" alt="${escHtml(item.file.name)}" style="transform: rotate(${item.rotation}deg);" />
+            </div>
+            <div class="thumb-body">
+              <div class="thumb-name" title="${escHtml(item.file.name)}">${escHtml(item.file.name)}</div>
+              <div class="thumb-meta">${formatBytes(item.file.size)}${item.rotation ? ` • ${item.rotation}°` : ""}</div>
+              <div class="thumb-actions">
+                <button type="button" class="mini-btn" title="Rotate 90°" data-rotate="${idx}">↻</button>
+                <button type="button" class="mini-btn" title="Move left" data-move="${idx}" data-dir="-1" ${idx === 0 ? "disabled" : ""}>←</button>
+                <button type="button" class="mini-btn" title="Move right" data-move="${idx}" data-dir="1" ${idx === queue.length - 1 ? "disabled" : ""}>→</button>
+                <button type="button" class="mini-btn del" title="Remove" data-del="${idx}">×</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      async function prepareImageBytes(item, quality, isBw) {
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = item.url;
+        });
+
+        const rot = ((item.rotation % 360) + 360) % 360;
+        const swap = rot === 90 || rot === 270;
+        const w = img.naturalWidth || 1200;
+        const h = img.naturalHeight || 1600;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = swap ? h : w;
+        canvas.height = swap ? w : h;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        if (isBw && "filter" in ctx) {
+          ctx.filter = "grayscale(100%) contrast(115%)";
+        }
+
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate((rot * Math.PI) / 180);
+        ctx.drawImage(img, -w / 2, -h / 2);
+
+        const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", quality));
+        return new Uint8Array(await blob.arrayBuffer());
+      }
+
+      function getPageDimensions(mode, orientation, imgW, imgH) {
+        if (mode === "FIT") return [imgW, imgH];
+        const [w, h] = mode === "LETTER" ? [612, 792] : [595.28, 841.89];
+        return orientation === "landscape"
+          ? [Math.max(w, h), Math.min(w, h)]
+          : [Math.min(w, h), Math.max(w, h)];
+      }
+
+      convertBtn.addEventListener("click", async () => {
+        if (!queue.length || !window.PDFLib) return;
+        convertBtn.disabled = true;
+        progressWrap.classList.add("show");
+        progressBar.style.width = "5%";
+        notify("Building PDF...");
+
+        try {
+          const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+          const pdfDoc = await PDFDocument.create();
+          const title = fileNameEl.value.trim() || "EuroKitPro Document";
+          pdfDoc.setTitle(title);
+          pdfDoc.setCreator("EuroKitPro");
+
+          const font = pageNumbersEl.checked ? await pdfDoc.embedFont(StandardFonts.Helvetica) : null;
+          const mode = pageSizeEl.value;
+          const orientation = orientationEl.value;
+          const margin = mode === "FIT" ? 0 : (parseFloat(marginPtEl.value) || 0);
+          const quality = parseFloat(qualityModeEl.value) || 0.82;
+          const fitMode = fitModeEl.value;
+          const isBw = colorModeEl.value === "bw";
+
+          for (let i = 0; i < queue.length; i++) {
+            const item = queue[i];
+            const jpgBytes = await prepareImageBytes(item, quality, isBw);
+            const embedded = await pdfDoc.embedJpg(jpgBytes);
+            const dims = embedded.scale(1);
+            const [pageW, pageH] = getPageDimensions(mode, orientation, dims.width, dims.height);
+            const page = pdfDoc.addPage([pageW, pageH]);
+
+            const footerSpace = pageNumbersEl.checked && mode !== "FIT" ? 18 : 0;
+            const availW = Math.max(10, pageW - margin * 2);
+            const availH = Math.max(10, pageH - margin * 2 - footerSpace);
+
+            const scale = fitMode === "cover"
+              ? Math.max(availW / dims.width, availH / dims.height)
+              : Math.min(availW / dims.width, availH / dims.height);
+
+            const drawW = dims.width * scale;
+            const drawH = dims.height * scale;
+
+            page.drawImage(embedded, {
+              x: (pageW - drawW) / 2,
+              y: footerSpace + (pageH - footerSpace - drawH) / 2,
+              width: drawW,
+              height: drawH
+            });
+
+            if (font && mode !== "FIT") {
+              const label = `Page ${i + 1} of ${queue.length}`;
+              const textSize = 9;
+              const textWidth = font.widthOfTextAtSize(label, textSize);
+              page.drawText(label, {
+                x: (pageW - textWidth) / 2,
+                y: 12,
+                size: textSize,
+                font,
+                color: rgb(0.35, 0.39, 0.48)
+              });
+            }
+
+            progressBar.style.width = `${Math.round(((i + 1) / queue.length) * 90) + 5}%`;
+          }
+
+          const pdfBytes = await pdfDoc.save();
+          progressBar.style.width = "100%";
+          const blob = new Blob([pdfBytes], { type: "application/pdf" });
+          const url = URL.createObjectURL(blob);
+          const safeName = title.replace(/[^a-zA-Z0-9_-]+/g, "-") || "eurokitpro-images";
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `${safeName}.pdf`;
+          a.click();
+          URL.revokeObjectURL(url);
+          notify(`PDF ready (${formatBytes(pdfBytes.byteLength)}) — downloaded!`);
+        } catch (err) {
+          notify("Could not convert one of the images. Try another file.", true);
+        } finally {
+          convertBtn.disabled = queue.length === 0;
+          setTimeout(() => { progressWrap.classList.remove("show"); progressBar.style.width = "0%"; }, 1200);
+        }
+      });
+
+      colorModeEl.addEventListener("change", renderQueue);
+      dropzone.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); }
+      });
+      addMoreBtn.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => { addFiles(e.target.files); fileInput.value = ""; });
+
+      dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        addFiles(e.dataTransfer.files);
+      });
+
+      queueList.addEventListener("dragstart", (e) => {
+        const card = e.target.closest(".thumb-card");
+        if (!card) return;
+        dragIndex = Number(card.dataset.index);
+        card.classList.add("dragging");
+      });
+
+      queueList.addEventListener("dragend", (e) => {
+        const card = e.target.closest(".thumb-card");
+        if (card) card.classList.remove("dragging");
+        queueList.querySelectorAll(".drag-target").forEach((el) => el.classList.remove("drag-target"));
+        dragIndex = null;
+      });
+
+      queueList.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        const card = e.target.closest(".thumb-card");
+        if (!card || dragIndex === null) return;
+        queueList.querySelectorAll(".drag-target").forEach((el) => el.classList.remove("drag-target"));
+        if (Number(card.dataset.index) !== dragIndex) card.classList.add("drag-target");
+      });
+
+      queueList.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const card = e.target.closest(".thumb-card");
+        if (!card || dragIndex === null) return;
+        const dropIndex = Number(card.dataset.index);
+        if (dropIndex === dragIndex) return;
+        const [moved] = queue.splice(dragIndex, 1);
+        queue.splice(dropIndex, 0, moved);
+        dragIndex = null;
+        renderQueue();
+      });
+
+      queueList.addEventListener("click", (e) => {
+        const del = e.target.dataset.del;
+        if (del !== undefined) {
+          const idx = Number(del);
+          URL.revokeObjectURL(queue[idx].url);
+          queue.splice(idx, 1);
+          renderQueue();
+          return;
+        }
+        const rot = e.target.dataset.rotate;
+        if (rot !== undefined) {
+          const idx = Number(rot);
+          queue[idx].rotation = (queue[idx].rotation + 90) % 360;
+          renderQueue();
+          return;
+        }
+        const move = e.target.dataset.move;
+        if (move !== undefined) {
+          const idx = Number(move);
+          const dir = Number(e.target.dataset.dir);
+          const target = idx + dir;
+          if (target < 0 || target >= queue.length) return;
+          const temp = queue[idx];
+          queue[idx] = queue[target];
+          queue[target] = temp;
+          renderQueue();
+        }
+      });
+
+      rotateAllBtn.addEventListener("click", () => {
+        if (!queue.length) return;
+        queue.forEach((item) => { item.rotation = (item.rotation + 90) % 360; });
+        renderQueue();
+        notify("Rotated all images by 90°.");
+      });
+
+      clearAllBtn.addEventListener("click", () => {
+        queue.forEach((item) => URL.revokeObjectURL(item.url));
+        queue = [];
+        renderQueue();
+        notify("Cleared all images.");
+      });
+
+      renderQueue();
+    })();
+  </script>
+</body>
+</html>
